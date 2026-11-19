@@ -5,6 +5,7 @@
 - 성공한 원본 응답은 키를 제거해 tests/fixtures/real_<name>.<xml|json>에 저장한다.
 - 아래 엔드포인트·파라미터·필드명은 공개 문서 기준 — 실응답으로 확인 필요.
 """
+import json
 import sys
 from datetime import date
 from pathlib import Path
@@ -72,11 +73,61 @@ def detect_format(text: str) -> str:
     return "XML" if head == "<" else "JSON" if head in ("{", "[") else "UNKNOWN"
 
 
-def xml_items(text: str) -> tuple[list[dict], dict]:
-    root = ET.fromstring(text)
-    header = {c.tag: (c.text or "") for c in root.iter() if c.tag in ("resultCode", "resultMsg", "totalCount")}
-    items = [{c.tag: (c.text or "").strip() for c in it} for it in root.iter("item")]
-    return items, header
+GATEWAY_TAGS = ("returnReasonCode", "returnAuthMsg", "errMsg")
+
+
+def _find_keys(obj, keys: tuple[str, ...], out: dict) -> None:
+    if isinstance(obj, dict):
+        for k, v in obj.items():
+            if k in keys and not isinstance(v, (dict, list)):
+                out[k] = "" if v is None else str(v)
+            _find_keys(v, keys, out)
+    elif isinstance(obj, list):
+        for v in obj:
+            _find_keys(v, keys, out)
+
+
+def parse_molit(text: str) -> dict:
+    """실거래가 응답을 판정한다(네트워크 없음). 반환: ok, fmt, items, total, msg.
+
+    게이트웨이 오류(returnReasonCode 등), resultCode 누락/비정상, 0건은 모두 ok=False.
+    """
+    fmt = detect_format(text)
+    res = {"ok": False, "fmt": fmt, "items": [], "total": None, "msg": ""}
+    meta_keys = ("resultCode", "resultMsg", "totalCount") + GATEWAY_TAGS
+    try:
+        if fmt == "XML":
+            root = ET.fromstring(text)
+            meta = {c.tag: (c.text or "").strip() for c in root.iter() if c.tag in meta_keys}
+            items = [{c.tag: (c.text or "").strip() for c in it} for it in root.iter("item")]
+        elif fmt == "JSON":
+            data = json.loads(text)
+            meta: dict = {}
+            _find_keys(data, meta_keys, meta)
+            raw = (data.get("response", {}).get("body", {}) or {}).get("items", {}) if isinstance(data, dict) else {}
+            items = raw.get("item", []) if isinstance(raw, dict) else []
+            items = [items] if isinstance(items, dict) else items
+        else:
+            res["msg"] = "알 수 없는 응답 형식"
+            return res
+    except (ET.ParseError, ValueError) as e:
+        res["msg"] = f"파싱 실패({type(e).__name__})"
+        return res
+    res["total"] = meta.get("totalCount")
+    gw = {k: meta[k] for k in GATEWAY_TAGS if k in meta}
+    if gw:
+        res["msg"] = f"게이트웨이 오류 {gw}"
+    elif "resultCode" not in meta:
+        res["msg"] = "resultCode 없음(비정상 응답)"
+    elif meta["resultCode"] not in ("00", "000"):
+        res["msg"] = f"resultCode={meta['resultCode']} {meta.get('resultMsg', '')}"
+    elif not items:
+        res["msg"] = f"건수=0 (totalCount={res['total']}) — 마포구 직전 달 0건은 비정상, 확인 필요"
+    else:
+        res["ok"] = True
+        res["items"] = items
+        res["msg"] = f"totalCount={res['total']}, 이번 페이지 {len(items)}건"
+    return res
 
 
 def err(e: Exception, *secrets: str | None) -> str:
@@ -92,23 +143,14 @@ def check_molit(s) -> None:
         deal_ymd = prev_month(date.today())
         r = safe_get(MOLIT_URL, {"serviceKey": s.data_go_kr_key, "LAWD_CD": "11440", "DEAL_YMD": deal_ymd,
                                  "numOfRows": 100, "pageNo": 1})
-        fmt = detect_format(r.text)
-        if r.status_code != 200 or fmt == "UNKNOWN":
-            return report(False, name, f"HTTP {r.status_code}, 형식 {fmt}, 본문 앞부분: {scrub(r.text[:200], s.data_go_kr_key)!r}")
-        if fmt == "XML":
-            items, header = xml_items(r.text)
-            if header.get("resultCode", "000") not in ("00", "000"):
-                return report(False, name, f"resultCode={header.get('resultCode')} {header.get('resultMsg')}")
-        else:
-            body = r.json().get("response", {}).get("body", {})
-            raw = body.get("items", {})
-            items = raw.get("item", []) if isinstance(raw, dict) else []
-            items = [items] if isinstance(items, dict) else items
-        save_fixture(name, "xml" if fmt == "XML" else "json", r.text, s.data_go_kr_key)
-        if not items:
-            return report(True, name, f"형식={fmt}, DEAL_YMD={deal_ymd}, 건수=0 (직전 달 데이터 없음)")
-        first = items[0]
-        report(True, name, f"형식={fmt}, DEAL_YMD={deal_ymd}, 건수={len(items)}, 필드명={sorted(first.keys())}")
+        if r.status_code != 200:
+            return report(False, name, f"HTTP {r.status_code}, 본문 앞부분: {scrub(r.text[:200], s.data_go_kr_key)!r}")
+        parsed = parse_molit(r.text)
+        if not parsed["ok"]:
+            return report(False, name, f"형식={parsed['fmt']}, DEAL_YMD={deal_ymd}, {scrub(parsed['msg'], s.data_go_kr_key)}")
+        save_fixture(name, "xml" if parsed["fmt"] == "XML" else "json", r.text, s.data_go_kr_key)
+        first = parsed["items"][0]
+        report(True, name, f"형식={parsed['fmt']}, DEAL_YMD={deal_ymd}, {parsed['msg']}, 필드명={sorted(first.keys())}")
         print("     첫 건:", {k: first.get(k) for k in ("aptNm", "deposit", "monthlyRent", "excluUseAr", "dealYear", "dealMonth", "dealDay")})
     except Exception as e:
         report(False, name, err(e, s.data_go_kr_key))
