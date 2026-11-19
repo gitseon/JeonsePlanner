@@ -98,6 +98,31 @@ def test_parse_limit_unreadable(text):
     assert parse_limit(text) == (None, None)
 
 
+@pytest.mark.parametrize("text,expected", [
+    ("금리 연 3% 이내", (None, None)),
+    ("대출금리는 연 3.5% 이하", (None, None)),
+    ("우대금리 0.5% 까지", (None, None)),
+    ("임차보증금의 80% 이내, 최대 2억원", (0.8, 200_000_000)),
+    ("최대 2억원, 금리 연 4% 이내", (None, 200_000_000)),
+    ("보증금의 70% 이내 (금리 연 3% 이내)", (0.7, None)),
+    ("80% 이내", (0.8, None)),
+    ("전세보증금 최대 80%", (0.8, None)),
+    ("임차보증금의 80%", (0.8, None)),
+    ("보증금의 80% 이내 / 금리 연 3% 이내", (0.8, None)),
+    ("금리 보증금의 3% 가산", (None, None)),          # 같은 절에 금리 말이 있으면 보증금 맥락 분기도 막는다
+])
+def test_parse_limit_rate_is_never_a_deposit_ratio(text, expected):
+    assert parse_limit(text) == expected
+
+
+def test_rate_like_limit_text_is_not_over_limit_in_evaluate():
+    c = Conditions(gu="마포구", own_funds_won=80_000_000)
+    fits, excl, _ = evaluate([deal("A", 300_000_000)], [prod("P1", limit="금리 연 3% 이내")], c)
+    assert [f["deal_id"] for f in fits] == ["A"]
+    assert fits[0]["limit_known"] is False
+    assert excl == []
+
+
 def test_parse_limit_conflicting_values_are_not_guessed():
     assert parse_limit("수도권 최대 3억원, 지방 최대 2억원") == (None, None)
     assert parse_limit("보증금의 80% 이내, 또는 보증금의 70% 이내") == (None, None)

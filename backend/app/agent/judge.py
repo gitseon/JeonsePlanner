@@ -53,6 +53,10 @@ _NUM = r"\d[\d,]*(?:\.\d+)?"
 # 비율은 보증금 한도 맥락일 때만 읽는다("대출금리 연 3%"는 한도가 아니다)
 _RATIO_AFTER_DEPOSIT = re.compile(rf"보증금(?:액)?\s*(?:의|대비)?\s*(?:최대\s*)?({_NUM})\s*%")
 _RATIO_BEFORE_LIMIT = re.compile(rf"({_NUM})\s*%\s*(?:이내|이하|까지)")
+# 한 절(clause) 안에 금리 관련 말이 있으면 그 절의 %는 금리이지 한도 비율이 아니다("금리 연 3% 이내")
+# 절 경계: 쉼표·마침표(숫자 사이의 것은 제외)·; · / 줄바꿈·괄호
+_CLAUSE_SPLIT = re.compile(r"(?<!\d)[,.]|[,.](?!\d)|[;·/\n()（）]")
+_RATE_WORDS = re.compile(r"금리|이율|이자|수수료|가산|인하|우대|연\s*\d")
 _MAX_AMOUNT = re.compile(
     rf"(?:최대|한도)\s*(?:금액)?\s*[:：]?\s*(?:는|은)?\s*(?:약\s*)?"
     rf"(?:(?P<eok>{_NUM})\s*억)?\s*(?:(?P<cheon>{_NUM})\s*천\s*만)?\s*(?:(?P<man>{_NUM})\s*만)?"
@@ -73,11 +77,14 @@ def parse_limit(limit_text: str) -> tuple[float | None, int | None]:
         return None, None
 
     ratios: set[Decimal] = set()
-    for rx in (_RATIO_AFTER_DEPOSIT, _RATIO_BEFORE_LIMIT):
-        for m in rx.finditer(limit_text):
-            pct = _dec(m.group(1))
-            if 0 < pct <= 100:
-                ratios.add(pct)
+    for clause in _CLAUSE_SPLIT.split(limit_text):
+        if _RATE_WORDS.search(clause):
+            continue
+        for rx in (_RATIO_AFTER_DEPOSIT, _RATIO_BEFORE_LIMIT):
+            for m in rx.finditer(clause):
+                pct = _dec(m.group(1))
+                if 0 < pct <= 100:
+                    ratios.add(pct)
     ratio = float(next(iter(ratios)) / 100) if len(ratios) == 1 else None
 
     amounts: set[int] = set()
