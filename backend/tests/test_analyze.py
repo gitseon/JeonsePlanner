@@ -175,3 +175,22 @@ def test_get_chat_model_picks_model_by_fast_flag(monkeypatch):
     s = get_settings()
     assert get_chat_model(s).model_name == "chat-x"
     assert get_chat_model(s, fast=True).model_name == "fast-y"
+
+
+def test_build_prompt_pending_question_only_when_given():
+    q = "월 이자 상한을 계산하려면 자기자금(보유 현금)이 필요해요. 얼마나 있으신가요?"
+    p = build_prompt("8천만원", Conditions(gu="마포구"), TODAY, pending_question=q)
+    assert f"직전에 사용자에게 한 질문: {q}" in p
+    assert "단위 없이 금액만 말했다면 그 질문이 묻는 항목(예: 자기자금)의 값으로 해석" in p
+    # 사용자 메시지 블록은 맨 끝에 그대로, 질문 블록과 섞이지 않는다
+    assert p.endswith("사용자 메시지:\n8천만원")
+    assert p.index("직전에 사용자에게 한 질문") < p.index("사용자 메시지:\n")
+    plain = build_prompt("8천만원", Conditions(gu="마포구"), TODAY)
+    assert "직전" not in plain and q not in plain
+    assert build_prompt("8천만원", None, TODAY, None) == build_prompt("8천만원", None, TODAY)
+
+
+def test_analyze_passes_pending_question_to_prompt():
+    llm = FakeStructuredLLM(Analysis(intent="plan", reason="자기자금 답변"))
+    analyze("8천만원", Conditions(gu="마포구"), llm, today=TODAY, pending_question="얼마나 있으신가요?")
+    assert "직전에 사용자에게 한 질문: 얼마나 있으신가요?" in llm.prompts[0]

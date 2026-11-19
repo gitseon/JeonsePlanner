@@ -29,18 +29,28 @@ def _prev_text(prev: Conditions | None) -> str:
     return ", ".join(f"{k}={v}" for k, v in known.items()) or "없음"
 
 
-def build_prompt(message: str, prev: Conditions | None, today: date) -> str:
+def build_prompt(message: str, prev: Conditions | None, today: date, pending_question: str | None = None) -> str:
+    """pending_question 은 직전 턴에 사용자에게 되물은 질문(있을 때만). 짧은 답('8천만원')을 그 항목으로 읽게 한다."""
+    pending = ""
+    if pending_question:
+        pending = (
+            f"직전에 사용자에게 한 질문: {pending_question}\n"
+            "사용자의 이번 메시지는 이 질문에 대한 답일 수 있습니다. 단위 없이 금액만 말했다면 그 질문이 묻는 항목"
+            "(예: 자기자금)의 값으로 해석하고, 이 경우 intent는 plan으로 분류하세요.\n\n"
+        )
     return (
         f"{_RULES}\n\n"
         f"오늘 날짜: {today.isoformat()} ({_WEEKDAYS[today.weekday()]}요일)\n"
         f"이전 조건(참고용, 이번 메시지에서 말한 것만 추출): {_prev_text(prev)}\n\n"
+        f"{pending}"
         f"사용자 메시지:\n{message}"
     )
 
 
-def analyze(message: str, prev: Conditions | None, llm, today: date | None = None) -> Analysis:
+def analyze(message: str, prev: Conditions | None, llm, today: date | None = None,
+            pending_question: str | None = None) -> Analysis:
     """llm 은 호출자가 빠른 모델(get_chat_model(settings, fast=True))로 넘긴다."""
-    prompt = build_prompt(message, prev, today or date.today())
+    prompt = build_prompt(message, prev, today or date.today(), pending_question)
     result = llm.with_structured_output(Analysis).invoke(prompt)
     return result if isinstance(result, Analysis) else Analysis.model_validate(result)
 

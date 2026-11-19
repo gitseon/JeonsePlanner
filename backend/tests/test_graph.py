@@ -560,3 +560,55 @@ def test_graph_module_does_not_import_logging_or_store():
     for mod in (gm, rm, em):
         src = Path(mod.__file__).read_text(encoding="utf-8")
         assert "logging_agent" not in src and "app.store" not in src
+
+
+# ---------- 되묻기에 대한 짧은 답(F3010) ----------
+
+OWN_FUNDS_Q = "월 이자 상한을 계산하려면 자기자금(보유 현금)이 필요해요. 얼마나 있으신가요?"
+
+
+def test_clarify_answer_gets_pending_question_then_cleared(graph_factory):
+    llm = FakeLLM([plan_req(own_funds_won=None, monthly_cap_won=800_000, deposit_max_won=None),
+                   plan_req_only(own_funds_won=80_000_000),
+                   plan_req_only()])
+    g, _, _ = graph_factory(llm=llm, deals=[deal("A", 250_000_000)])
+    r1 = run_turn(g, "s1", "월 이자 80만 원 이하, 마포구")
+    assert r1["clarify"] == ["own_funds_won"]
+    assert "직전" not in llm.analyze_prompts[0]
+    r2 = run_turn(g, "s1", "8천만원")
+    assert f"직전에 사용자에게 한 질문: {OWN_FUNDS_Q}" in llm.analyze_prompts[1]
+    assert r2["conditions"]["gu"] == "마포구" and r2["conditions"]["monthly_cap_won"] == 800_000
+    assert r2["conditions"]["own_funds_won"] == 80_000_000
+    assert r2["recommendations"][0]["monthly_interest_max_won"] == 680_000     # 1억 7천만 × 4.8% / 12
+    run_turn(g, "s1", "다시 보여줘")                                         # 직전 턴은 정상 답변
+    assert "직전에 사용자에게 한 질문" not in llm.analyze_prompts[2]
+
+
+def test_pending_question_not_carried_past_other_turn(graph_factory):
+    llm = FakeLLM([plan_req(own_funds_won=None), other_req(), plan_req_only()])
+    g, _, _ = graph_factory(llm=llm)
+    assert run_turn(g, "s1", "마포구, 월 100만")["clarify"] == ["own_funds_won"]
+    run_turn(g, "s1", "안녕")
+    assert OWN_FUNDS_Q in llm.analyze_prompts[1]          # 인사 턴 자체는 직전 질문을 받는다
+    run_turn(g, "s1", "8천")
+    assert "직전에 사용자에게 한 질문" not in llm.analyze_prompts[2]
+
+
+def test_pending_question_not_sent_after_error_turn(graph_factory):
+    exc = RuntimeError("boom")
+    calls = {"n": 0}
+
+    def handler(tool, args):
+        calls["n"] += 1
+        if calls["n"] == 1:
+            raise exc
+        return default_tools()(tool, args)
+
+    llm = FakeLLM([plan_req(own_funds_won=None), plan_req_only(own_funds_won=80_000_000), plan_req_only()])
+    g, _, _ = graph_factory(llm=llm, handler=handler)
+    assert run_turn(g, "s1", "마포구, 월 100만")["clarify"] == ["own_funds_won"]
+    with pytest.raises(RuntimeError):
+        run_turn(g, "s1", "8천")                            # 답을 받았지만 실행 중 오류로 끝난 턴
+    assert OWN_FUNDS_Q in llm.analyze_prompts[1]
+    run_turn(g, "s1", "again")
+    assert "직전에 사용자에게 한 질문" not in llm.analyze_prompts[2]

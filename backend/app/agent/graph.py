@@ -43,6 +43,18 @@ def _conditions(state: dict) -> Conditions:
     return Conditions(**(state.get("conditions") or {}))
 
 
+def _pending_question(state: dict) -> str | None:
+    """직전 턴이 되묻기로 끝났으면 그 질문들(" / "로 연결). 초기화 전 상태(직전 턴의 answer)에서 읽는다.
+
+    직전 턴이 정상 답변이었거나 오류로 끝나 answer 가 비어 있으면 None — 오래된 질문을 다시 보내지 않는다.
+    """
+    answer = state.get("answer") or {}
+    questions = answer.get("clarify_questions") or []
+    if not answer.get("clarify") or not questions:
+        return None
+    return " / ".join(questions)
+
+
 def build_graph(llm_fast, llm_chat, bus: EventBus, settings, tool_runner=run_tool, checkpointer=None,
                 today_fn=date.today):
     """컴파일된 그래프. llm_chat 은 규정 답변(Task 11)용으로 받아 둔다. checkpointer 가 없으면 메모리 체크포인터."""
@@ -72,7 +84,7 @@ def build_graph(llm_fast, llm_chat, bus: EventBus, settings, tool_runner=run_too
     @node("analyze")
     def analyze_node(state, emit):
         prev = _conditions(state) if state.get("conditions") else None
-        analysis = analyze(state["message"], prev, llm_fast, today_fn())
+        analysis = analyze(state["message"], prev, llm_fast, today_fn(), _pending_question(state))
         if analysis.intent == "plan":
             merged = merge_conditions(prev, analysis.conditions)
             missing = missing_for_plan(merged)
