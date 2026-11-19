@@ -166,3 +166,54 @@ def logs(conn):
     from app.store.logs import LogRepo
 
     return LogRepo(conn)
+
+
+@pytest.fixture
+def make_client():
+    """create_app 으로 만든 앱을 lifespan 이 도는 TestClient 로 돌려준다(테스트 끝에 닫음). 서버 예외는 500 으로 받는다."""
+    from fastapi.testclient import TestClient
+
+    from app.main import create_app
+
+    opened = []
+
+    def make(graph_factory=None, db_path=":memory:", settings=None):
+        client = TestClient(create_app(settings=settings, db_path=db_path, graph_factory=graph_factory),
+                            raise_server_exceptions=False)
+        client.__enter__()
+        opened.append(client)
+        return client
+
+    yield make
+    for c in reversed(opened):
+        c.__exit__(None, None, None)
+
+
+@pytest.fixture
+def client(make_client):
+    """그래프 없이(채팅 안 씀) 메모리 DB 로 뜬 앱."""
+    return make_client()
+
+
+@pytest.fixture
+def fake_graphs():
+    """graph_factory 용 가짜 그래프 공장. .graph 는 마지막으로 만든 그래프, .built 는 만든 횟수."""
+    from helpers import FakeGraph
+
+    class Factory:
+        def __init__(self):
+            self.kwargs = {}
+            self.built = 0
+            self.graph = None
+
+        def __call__(self, bus, settings):
+            self.built += 1
+            self.graph = FakeGraph(bus, **self.kwargs)
+            return self.graph
+
+    return Factory()
+
+
+@pytest.fixture
+def client_fake_graph(make_client, fake_graphs):
+    return make_client(graph_factory=fake_graphs)

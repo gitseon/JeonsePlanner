@@ -41,3 +41,33 @@ def ecos_json(rows: list[dict]) -> str:
     import json
 
     return json.dumps({"StatisticSearch": {"list_total_count": len(rows), "row": rows}}, ensure_ascii=False)
+
+
+class FakeGraph:
+    """run_turn 이 부르는 graph.invoke 만 흉내 낸다. script 의 이벤트를 요청 세션 id 로 버스에 발행한 뒤 답을 돌려준다.
+
+    script 항목: (type, step, payload). barrier 가 있으면 첫 이벤트 뒤에 기다린다(동시 요청 겹치기용).
+    """
+
+    def __init__(self, bus, script=(), answer=None, error=None, replan_round=0, barrier=None):
+        self.bus = bus
+        self.script = list(script)
+        self.answer = answer if answer is not None else {"text": "답변", "disclaimer": None}
+        self.error = error
+        self.replan_round = replan_round
+        self.barrier = barrier
+        self.calls: list[tuple[str, str]] = []
+
+    def invoke(self, inp, config=None, **kwargs):
+        from app.events import Event
+
+        sid = inp["session_id"]
+        self.calls.append((sid, inp["message"]))
+        for i, (type_, step, payload) in enumerate(self.script):
+            self.bus.publish(Event.now(sid, type_, step, dict(payload)))
+            if i == 0 and self.barrier is not None:
+                self.barrier.wait(timeout=10)
+        if self.error is not None:
+            raise self.error
+        return {"answer": self.answer, "conditions": {"gu": "마포구"}, "replan_round": self.replan_round,
+                "intent": "plan"}
