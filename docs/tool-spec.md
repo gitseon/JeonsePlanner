@@ -14,8 +14,8 @@
 ## 데이터 출처와 호출 한도
 
 - **국토교통부** `RTMSDataSvcAptRent`에서 체결된 계약을 조회한다. 포털은 무료, 이용허락범위 제한 없음, 개발계정 신청 가능 트래픽 10,000을 안내한다. 운영계정은 활용사례 등록 후 증설을 신청할 수 있다. 프로젝트는 구·월별 최대 5페이지를 조회한다. [API 제공정보](https://www.data.go.kr/data/15126474/openapi.do)
-- **금융감독원** `rentHouseLoanProductsSearch`에서 금융회사가 공시한 조건을 조회한다. 프로젝트는 금융권별 최대 10페이지를 조회한다. 포털 계정별 호출량과 이용 조건은 실제 인증키 발급 뒤 확인해야 한다. [금융상품한눈에](https://finlife.fss.or.kr/)
-- **한국은행** `StatisticSearch`의 `722Y001/M/0101000`에서 월별 기준금리를 조회한다. 프로젝트는 한 요청에서 최대 36개월을 조회한다. 포털 계정별 한도와 적용 약관은 인증키 발급 화면에서 확인한다. [ECOS Open API](https://ecos.bok.or.kr/api/)
+- **금융감독원** `rentHouseLoanProductsSearch`에서 금융회사가 공시한 조건을 조회한다. 프로젝트는 금융권별 최대 10페이지를 조회한다. 계정별 호출 한도와 이용 조건은 키 발급 후에도 아직 포털에서 확인해 기록하지 않았다(사용자 확인 필요, verification.md 참조). [금융상품한눈에](https://finlife.fss.or.kr/)
+- **한국은행** `StatisticSearch`의 `722Y001/M/0101000`에서 월별 기준금리를 조회한다. 프로젝트는 한 요청에서 최대 36개월을 조회한다. 계정별 한도와 적용 약관은 인증키 발급 후에도 아직 포털에서 확인해 기록하지 않았다(사용자 확인 필요, verification.md 참조). [ECOS Open API](https://ecos.bok.or.kr/api/)
 - **RegLens** 메타데이터 상위 3개 항목을 고르고 현행 문서 청크를 검색한다. 법령·행정규칙 본문 수집에는 승인된 법제처 인증값이 필요하다. LLM과 임베딩 호출량은 GMS 계정 한도를 따른다. [국가법령정보 공동활용](https://open.law.go.kr/LSO/information/guide.do)
 
 ## 등록과 확장

@@ -1,5 +1,7 @@
 # Agent 설계 — 메인 Agent 루프
 
+선택한 심화 기능은 F3020(로그 이상 징후 판정)과 F3022(RegLens 규정 검색)다. F3021과 F3023은 선택하지 않았다.
+
 `backend/app/agent/graph.py`의 LangGraph 그래프다. 아래 다이어그램은 `build_graph(...).get_graph().draw_mermaid()` 출력을 그대로 붙였다(점선은 조건 분기).
 
 - `analyze` 뒤: `other` 또는 되물을 조건이 있으면 `respond`, `regulation`이면 `rag`, 그 밖에는 `plan`.
