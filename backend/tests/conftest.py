@@ -141,3 +141,28 @@ def frozen_today(monkeypatch):
 
     monkeypatch.setattr(ecos, "date", FrozenDate)
     return date(2026, 11, 19)
+
+
+@pytest.fixture
+def conn():
+    """메모리 SQLite(스키마 초기화 완료). 테스트가 끝나면 닫는다."""
+    from app.store.db import connect, init_db
+
+    c = connect(":memory:")
+    init_db(c)
+    yield c
+    c.close()
+
+
+@pytest.fixture
+def repo(conn):
+    from app.store.plans import PlanRepo
+
+    return PlanRepo(conn)
+
+
+@pytest.fixture
+def logs(conn):
+    from app.store.logs import LogRepo
+
+    return LogRepo(conn)
