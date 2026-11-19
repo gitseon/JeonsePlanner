@@ -125,3 +125,19 @@ def fake_ecos(monkeypatch):
     fake = Fake()
     monkeypatch.setattr("requests.get", fake)
     return fake
+
+
+@pytest.fixture
+def frozen_today(monkeypatch):
+    """ecos 모듈의 date.today() 를 2026-11-19 로 고정한다(today 인자를 못 넘기는 경로용)."""
+    from datetime import date
+
+    from app.tools import ecos
+
+    class FrozenDate(date):
+        @classmethod
+        def today(cls):
+            return date(2026, 11, 19)
+
+    monkeypatch.setattr(ecos, "date", FrozenDate)
+    return date(2026, 11, 19)

@@ -30,8 +30,10 @@ def test_run_unknown_tool():
     assert "nope" in r["error"]["message"]
 
 
-def test_run_known_tools_with_args(fake_ecos, fake_molit):
-    assert run_tool("get_base_rate", {"months": 3})["ok"] in (True, False)       # today 는 실제 날짜
+def test_run_known_tools_with_args(fake_ecos, frozen_today):
+    r = run_tool("get_base_rate", {"months": 3})        # 날짜 고정(2026-11-19)
+    assert [p["month"] for p in r["data"]["series"]] == ["2026-09", "2026-10", "2026-11"]   # months 가 전달됐다
+    assert fake_ecos.calls[0]["url"].split("/")[-3:-1] == ["202608", "202611"]
     assert run_tool("search_jeonse_deals", {"gu": "판교구"})["error"]["code"] == "BAD_ARGUMENT"
 
 
@@ -41,9 +43,10 @@ def test_run_loan_tool_via_registry(fake_finlife):
     assert fake_finlife.calls[0]["params"]["topFinGrpNo"] == "050000"
 
 
-def test_run_tool_bad_args_never_raise(fake_ecos):
+def test_run_tool_bad_args_never_raise(fake_ecos, frozen_today):
     assert run_tool("get_base_rate", {"nope": 1})["error"]["code"] == "BAD_ARGUMENT"
-    assert isinstance(run_tool("get_base_rate", None)["ok"], bool)       # None 은 인자 없음
+    r = run_tool("get_base_rate", None)                                  # None 은 인자 없음 → 기본 12개월
+    assert r["ok"] is True and len(r["data"]["series"]) == 12 and r["data"]["latest"]["month"] == "2026-11"
     assert run_tool("get_base_rate", "months=3")["error"]["code"] == "BAD_ARGUMENT"
     assert run_tool(None, {})["error"]["code"] == "BAD_ARGUMENT"
 
