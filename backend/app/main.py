@@ -36,14 +36,15 @@ def create_app(*, settings: Settings | None = None, db_path: str | None = None, 
 
     @asynccontextmanager
     async def lifespan(app: FastAPI):
-        path = db_path or (settings or get_settings()).db_path
+        initial = settings or get_settings()
+        path = db_path or initial.db_path
         if path != ":memory:":
             Path(path).parent.mkdir(parents=True, exist_ok=True)
         conn = connect(path)
         init_db(conn)
         bus = EventBus()
         log_repo = LogRepo(conn)
-        log_agent = LoggingAgent(log_repo)
+        log_agent = LoggingAgent(log_repo, initial.diagnosis_timeout_sec)
         log_agent.attach(bus)
         state = app.state
         state.settings_override = settings

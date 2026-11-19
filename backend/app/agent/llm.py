@@ -13,4 +13,6 @@ def get_chat_model(settings, fast: bool = False) -> ChatOpenAI:
         model=settings.fast_model if fast else settings.chat_model,
         api_key=settings.gms_key,
         base_url=settings.gms_base_url,
+        timeout=settings.llm_timeout_sec,       # 게이트웨이가 멈춰도 요청이 무한정 붙잡히지 않게
+        max_retries=settings.llm_max_retries,
     )

@@ -65,3 +65,57 @@ def test_assessment_uses_only_current_turn_and_preserves_rule_verdict_on_llm_fai
         assert repo.get_verdict("sid") is None
     finally:
         conn.close()
+
+
+# ---------- 진단 호출 시간 제한 ----------
+
+ANOMALY_EVENTS = [event("step_start", "analyze"), PLAN, CALL, CALL]
+
+
+def _seed(repo, events):
+    for entry in events:
+        repo.append("sid", entry["type"], entry["step"], entry["payload"], "2026-11-19")
+
+
+def test_diagnosis_that_blocks_is_bounded_and_rule_verdict_is_kept(caplog):
+    import logging
+    import threading
+    import time
+
+    conn = connect(":memory:")
+    release = threading.Event()
+    try:
+        init_db(conn)
+        repo = LogRepo(conn)
+        agent = LoggingAgent(repo, diagnosis_timeout_sec=0.2)
+        _seed(repo, ANOMALY_EVENTS)
+
+        def hang(prompt):
+            release.wait(10)
+            return SimpleNamespace(content="너무 늦은 진단")
+
+        with caplog.at_level(logging.WARNING):
+            started = time.monotonic()
+            result = agent.assess("sid", 3, SimpleNamespace(invoke=hang))
+            elapsed = time.monotonic() - started
+        assert elapsed < 2.0
+        assert result["verdict"] == "anomaly"
+        stored = repo.get_verdict("sid")
+        assert stored["verdict"] == "anomaly" and stored["diagnosis"] is None
+        assert "TimeoutError" in caplog.text and "너무 늦은" not in caplog.text
+    finally:
+        release.set()
+        conn.close()
+
+
+def test_diagnosis_within_bound_is_still_stored():
+    conn = connect(":memory:")
+    try:
+        init_db(conn)
+        repo = LogRepo(conn)
+        agent = LoggingAgent(repo, diagnosis_timeout_sec=5)
+        _seed(repo, ANOMALY_EVENTS)
+        agent.assess("sid", 3, SimpleNamespace(invoke=lambda p: SimpleNamespace(content="같은 호출이 반복됐습니다.")))
+        assert repo.get_verdict("sid")["diagnosis"] == "같은 호출이 반복됐습니다."
+    finally:
+        conn.close()

@@ -1,4 +1,6 @@
+import ipaddress
 import json
+import socket
 import sys
 import xml.etree.ElementTree as ET
 from pathlib import Path
@@ -7,9 +9,62 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
+import app.config  # noqa: E402,F401  .env 는 여기서 먼저 읽힌다 — 아래 가드가 키를 지우기 전에
+
 from helpers import FakeResponse  # noqa: E402  (tests/ 가 sys.path 에 있다)
 
 FIXTURES = Path(__file__).resolve().parent / "fixtures"
+
+REAL_KEY_VARS = ("GMS_KEY", "DATA_GO_KR_KEY", "FSS_FINLIFE_KEY", "ECOS_KEY")
+
+
+def _is_loopback(address) -> bool:
+    """AF_UNIX 경로나 loopback 주소만 True. asyncio·TestClient 의 내부 socketpair 는 Windows 에서 loopback 연결을 쓴다."""
+    if not isinstance(address, tuple) or not address:
+        return True
+    host = address[0]
+    if host in ("localhost", ""):
+        return True
+    try:
+        return ipaddress.ip_address(host).is_loopback
+    except ValueError:
+        return False
+
+
+@pytest.fixture(autouse=True)
+def offline_guard(monkeypatch):
+    """모든 테스트에서 실제 키 환경변수를 지우고 외부 네트워크 연결을 막는다(.env 의 진짜 키가 새어 들어오는 사고 방지).
+
+    키가 필요한 테스트는 monkeypatch.setenv 로 가짜 값을 넣는다. loopback 연결은 허용한다."""
+    for name in REAL_KEY_VARS:
+        monkeypatch.delenv(name, raising=False)
+
+    real_connect = socket.socket.connect
+    real_connect_ex = socket.socket.connect_ex
+
+    def blocked(address):
+        raise RuntimeError(f"tests must not open network connections (blocked connect to {address!r})")
+
+    def connect(self, address):
+        if not _is_loopback(address):
+            blocked(address)
+        return real_connect(self, address)
+
+    def connect_ex(self, address):
+        if not _is_loopback(address):
+            blocked(address)
+        return real_connect_ex(self, address)
+
+    real_create_connection = socket.create_connection
+
+    def create_connection(address, *args, **kwargs):
+        if not _is_loopback(address):
+            blocked(address)
+        return real_create_connection(address, *args, **kwargs)
+
+    monkeypatch.setattr(socket.socket, "connect", connect)
+    monkeypatch.setattr(socket.socket, "connect_ex", connect_ex)
+    monkeypatch.setattr(socket, "create_connection", create_connection)
 
 
 def _month_response(fixture_name: str, deal_ymd: str, page_no: int, skip_months: set[str]) -> str:

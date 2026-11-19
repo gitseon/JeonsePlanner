@@ -174,7 +174,27 @@ def test_get_chat_model_picks_model_by_fast_flag(monkeypatch):
 
     s = get_settings()
     assert get_chat_model(s).model_name == "chat-x"
+    assert get_chat_model(s).request_timeout == 30 and get_chat_model(s).max_retries == 1   # 실제 클래스가 받는지
     assert get_chat_model(s, fast=True).model_name == "fast-y"
+
+
+def test_get_chat_model_passes_timeout_and_retries(monkeypatch):
+    import app.agent.llm as llm_mod
+
+    seen = []
+
+    class RecordingChat:
+        def __init__(self, **kwargs):
+            seen.append(kwargs)
+
+    monkeypatch.setattr(llm_mod, "ChatOpenAI", RecordingChat)
+    monkeypatch.setenv("GMS_KEY", "TESTKEY-not-real")
+    monkeypatch.setenv("LLM_TIMEOUT_SEC", "7")
+    monkeypatch.setenv("LLM_MAX_RETRIES", "2")
+    get_chat_model(get_settings())
+    get_chat_model(get_settings(), fast=True)
+    assert len(seen) == 2
+    assert all(kw["timeout"] == 7 and kw["max_retries"] == 2 for kw in seen)
 
 
 def test_build_prompt_pending_question_only_when_given():

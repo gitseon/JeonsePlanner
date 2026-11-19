@@ -1,6 +1,7 @@
 """실행 이벤트로 이상 징후를 판정하고 경고가 있는 실행을 진단한다."""
 import logging
 import re
+import threading
 
 from app.agent.executor import cache_key
 
@@ -59,7 +60,33 @@ def _event_facts(events: list[dict]) -> str:
     return "\n".join(facts[-40:])
 
 
-def diagnose(events: list[dict], warnings: list[dict], llm) -> str | None:
+def _invoke_bounded(llm, prompt: str, timeout: float | None):
+    """llm.invoke 를 timeout 초까지만 기다린다. 넘으면 TimeoutError(호출 스레드는 데몬이라 종료를 막지 않는다).
+
+    실제 클라이언트의 제한 시간(LLM_TIMEOUT_SEC)이 남은 스레드를 결국 끝낸다. 호출한 쪽은 기다리지 않는다.
+    """
+    if timeout is None:
+        return llm.invoke(prompt)
+    box: dict = {}
+
+    def run() -> None:
+        try:
+            box["reply"] = llm.invoke(prompt)
+        except BaseException as exc:  # noqa: BLE001 - 호출한 스레드로 그대로 넘긴다
+            box["error"] = exc
+
+    worker = threading.Thread(target=run, name="log-diagnosis", daemon=True)
+    worker.start()
+    worker.join(timeout)
+    if worker.is_alive():
+        raise TimeoutError("diagnosis exceeded its time bound")
+    if "error" in box:
+        raise box["error"]
+    return box["reply"]
+
+
+def diagnose(events: list[dict], warnings: list[dict], llm, timeout: float | None = None) -> str | None:
+    """경고가 있는 실행의 원인 후보를 LLM 에게 묻는다. 실패·시간 초과는 None(규칙 판정은 그대로 둔다)."""
     if not warnings:
         return None
     details = "\n".join(f"{warning['kind']} {warning['detail']}" for warning in warnings)
@@ -67,7 +94,7 @@ def diagnose(events: list[dict], warnings: list[dict], llm) -> str | None:
               "한국어 세 문장 이내로 알려 주세요. 확인되지 않은 원인은 단정하지 마세요.\n"
               f"규칙 판정:\n{details}\n실행 단계와 Tool 이력:\n{_event_facts(events)}")
     try:
-        reply = llm.invoke(prompt)
+        reply = _invoke_bounded(llm, prompt, timeout)
         raw = reply.content
         if isinstance(raw, list):
             raw = getattr(reply, "text", None)

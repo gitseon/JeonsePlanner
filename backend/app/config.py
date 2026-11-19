@@ -1,4 +1,5 @@
 """환경변수 기반 설정. get_settings()는 호출마다 환경변수를 다시 읽는다."""
+import math
 import os
 from dataclasses import dataclass
 from pathlib import Path
@@ -17,6 +18,21 @@ def _opt(name: str) -> str | None:
     return value if value else None
 
 
+DEFAULT_LLM_TIMEOUT_SEC = 30.0
+DEFAULT_LLM_MAX_RETRIES = 1
+DEFAULT_DIAGNOSIS_TIMEOUT_SEC = 10.0
+
+
+def _positive_number(name: str, default, cast):
+    """양수만 받는다. 비었거나 숫자가 아니거나 0 이하·nan·inf 이면 기본값."""
+    raw = os.environ.get(name)
+    try:
+        value = cast(raw) if raw else default
+    except (TypeError, ValueError):
+        return default
+    return value if math.isfinite(value) and value > 0 else default
+
+
 @dataclass(frozen=True)
 class Settings:
     gms_key: str | None
@@ -30,6 +46,9 @@ class Settings:
     max_replan: int
     db_path: str
     reglens_chroma_dir: Path
+    llm_timeout_sec: float = DEFAULT_LLM_TIMEOUT_SEC             # LLM·임베딩 호출 한 번의 제한 시간
+    llm_max_retries: int = DEFAULT_LLM_MAX_RETRIES               # SDK 자동 재시도 횟수
+    diagnosis_timeout_sec: float = DEFAULT_DIAGNOSIS_TIMEOUT_SEC  # 이상 진단 LLM 호출이 응답을 붙잡아 둘 수 있는 최대 시간
 
 
 def get_settings() -> Settings:
@@ -45,4 +64,7 @@ def get_settings() -> Settings:
         max_replan=int(os.environ.get("MAX_REPLAN") or 3),
         db_path=os.environ.get("DB_PATH") or "planner.db",
         reglens_chroma_dir=Path(os.environ.get("REGLENS_CHROMA_DIR") or _DEFAULT_CHROMA_DIR),
+        llm_timeout_sec=_positive_number("LLM_TIMEOUT_SEC", DEFAULT_LLM_TIMEOUT_SEC, float),
+        llm_max_retries=_positive_number("LLM_MAX_RETRIES", DEFAULT_LLM_MAX_RETRIES, int),
+        diagnosis_timeout_sec=_positive_number("DIAGNOSIS_TIMEOUT_SEC", DEFAULT_DIAGNOSIS_TIMEOUT_SEC, float),
     )

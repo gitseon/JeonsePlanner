@@ -339,6 +339,26 @@ def test_build_embeddings_uses_same_model_and_gateway(monkeypatch):
     e = regulation._build_embeddings(get_settings())                      # 객체만 만든다(호출하지 않음)
     assert e.model == "text-embedding-3-small" and e.check_embedding_ctx_length is False
     assert e.openai_api_base == "https://gms.ssafy.io/gmsapi/api.openai.com/v1/"
+    assert e.request_timeout == 30 and e.max_retries == 1                  # 기본 제한 시간·재시도(실제 클래스가 받는지)
+
+
+def test_build_embeddings_passes_timeout_and_retries(monkeypatch):
+    import langchain_openai
+    from app.config import get_settings
+
+    seen = {}
+
+    class RecordingEmbeddings:
+        def __init__(self, **kwargs):
+            seen.update(kwargs)
+
+    monkeypatch.setattr(langchain_openai, "OpenAIEmbeddings", RecordingEmbeddings)
+    monkeypatch.setenv("GMS_KEY", "TESTKEY-not-real")
+    monkeypatch.setenv("LLM_TIMEOUT_SEC", "9")
+    monkeypatch.setenv("LLM_MAX_RETRIES", "2")
+    regulation._build_embeddings(get_settings())
+    assert seen["timeout"] == 9 and seen["max_retries"] == 2
+    assert seen["model"] == "text-embedding-3-small"
 
 
 class _FailingEmbeddings(FakeEmbeddings):

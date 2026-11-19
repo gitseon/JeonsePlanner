@@ -46,7 +46,8 @@ def _build_embeddings(settings: Settings):
     from langchain_openai import OpenAIEmbeddings
 
     return OpenAIEmbeddings(model=settings.embedding_model, api_key=settings.gms_key, base_url=settings.gms_base_url,
-                            check_embedding_ctx_length=False)
+                            check_embedding_ctx_length=False, timeout=settings.llm_timeout_sec,
+                            max_retries=settings.llm_max_retries)
 
 
 def _clean_question(question) -> str | None:

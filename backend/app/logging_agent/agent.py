@@ -9,8 +9,10 @@ logger = logging.getLogger(__name__)
 
 
 class LoggingAgent:
-    def __init__(self, repo):
+    def __init__(self, repo, diagnosis_timeout_sec: float | None = None):
+        """diagnosis_timeout_sec: 진단 LLM 호출이 채팅 응답을 붙잡아 둘 수 있는 최대 시간(없으면 제한 없음)."""
         self._repo = repo
+        self._diagnosis_timeout = diagnosis_timeout_sec
         self.failures = 0
 
     def handle(self, event: Event) -> None:
@@ -30,7 +32,7 @@ class LoggingAgent:
             return verdict
         self._repo.save_verdict(session_id, **verdict)
         if verdict["verdict"] == "anomaly":
-            diagnosis = diagnose(events, verdict["warnings"], llm)
+            diagnosis = diagnose(events, verdict["warnings"], llm, self._diagnosis_timeout)
             if diagnosis:
                 self._repo.save_verdict(session_id, **verdict, diagnosis=diagnosis)
         return verdict
