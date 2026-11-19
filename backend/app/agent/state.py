@@ -3,7 +3,7 @@
 Conditions·Analysis는 LLM 호출 코드(analyze.py/llm.py)와 분리해 여기에 둔다 — 이후 단계(계획 그래프 등)가
 LLM 의존성을 끌어오지 않고 모델만 import 할 수 있도록. 금액은 항상 원 단위 int.
 """
-from typing import Literal
+from typing import Literal, TypedDict
 
 from pydantic import BaseModel, Field, field_validator
 
@@ -47,3 +47,35 @@ class Analysis(BaseModel):
     reason: str
     conditions: Conditions = Field(default_factory=Conditions)  # 이번 메시지에서 새로 말한 값만
     question: str | None = None  # regulation 일 때 검색할 질문
+
+
+class PlannerState(TypedDict, total=False):
+    """LangGraph 메인 루프 상태. 체크포인트(thread_id=session_id)로 턴을 넘어 남는 것은 conditions·history 뿐이고
+    나머지는 매 턴 analyze 노드가 비운다. Tool 원본 응답(tool_cache·deals·products·base_rate)은 respond 노드가
+    턴 끝에 비우므로 체크포인트에 남지 않는다(F3010: 요약만 보관).
+    """
+    # 턴 입력
+    session_id: str
+    message: str
+    # 턴을 넘어 유지
+    conditions: dict                 # Conditions.model_dump()
+    history: list[dict]              # 최근 5턴 {"user", "summary"} — Tool 원본 미보관
+    # 턴마다 초기화
+    intent: str
+    intent_reason: str
+    missing: list[str]
+    plan: list[dict]                 # 이번 라운드 계획 [{"tool","args","fixed"}]
+    tool_cache: dict[str, dict]      # f"{tool}:{json.dumps(args, sort_keys=True, ensure_ascii=False)}" → 응답
+    deals: list[dict]                # 라운드 누적(deal_id 기준 합집합)
+    products: list[dict]             # 라운드 누적(product_id 기준 합집합)
+    base_rate: dict | None
+    fits: list[dict]
+    excluded: list[dict]
+    criteria: dict
+    replan_round: int
+    stop_reason: str | None          # None | "REPLAN_LIMIT" | "TOOL_UNAVAILABLE"
+    tool_errors: list[dict]          # 이번 턴 실패한 호출 [{"tool","code"}]
+    evidence: list[dict]             # 이번 턴 실제 호출 [{"tool","summary"}]
+    data_notes: list[str]            # 실거래 Tool 의 note(중복 제거)
+    reply_text: str | None           # other(사용법 안내)·regulation(rag) 답변 문장
+    answer: dict
