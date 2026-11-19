@@ -58,3 +58,11 @@ def test_adjacent_gu_symmetric_and_valid():
 def test_adjacent_gu_well_known_borders():
     assert {"서대문구", "은평구", "용산구", "영등포구"} <= set(ADJACENT_GU["마포구"])
     assert "송파구" in ADJACENT_GU["강남구"] and "강남구" in ADJACENT_GU["서초구"]
+
+
+def test_normalize_gu_canonicalizes_or_none():
+    from app.domain.regions import normalize_gu
+
+    assert normalize_gu("마포") == "마포구" and normalize_gu(" 마포구 ") == "마포구"
+    assert normalize_gu("중구") == "중구"
+    assert normalize_gu("중") is None and normalize_gu("분당구") is None and normalize_gu("") is None

@@ -39,3 +39,11 @@ def to_lawd_cd(name: str) -> str | None:
     if s == "중":
         return None
     return SEOUL_GU.get(s + "구")
+
+
+def normalize_gu(name: str | None) -> str | None:
+    """'마포'·' 마포구 ' → '마포구'. 서울 구로 확정할 수 없으면(모호한 '중' 포함) None."""
+    if not name or to_lawd_cd(name) is None:
+        return None
+    s = name.strip()
+    return s if s in SEOUL_GU else s + "구"
