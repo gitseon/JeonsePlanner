@@ -11,6 +11,7 @@ from collections.abc import Callable
 SEARCH = "search_jeonse_deals"
 PRODUCTS = "get_jeonse_loan_products"
 BASE_RATE = "get_base_rate"
+REGULATIONS = "search_regulations"
 UNAVAILABLE_CODES = ("INVALID_KEY", "UPSTREAM_ERROR")   # 다시 해도 결과가 같은 실패 → 재계획하지 않는다
 
 Emit = Callable[[str, dict], None]
@@ -50,7 +51,24 @@ def summarize_result(tool: str, result: dict) -> str:
         latest = data.get("latest") or {}
         rate = latest.get("rate")
         return f"기준금리 {rate:.2f}%" if isinstance(rate, (int, float)) else "기준금리 확인"
+    if tool == REGULATIONS:
+        return f"근거 {len(data.get('sources') or [])}건 ({data.get('coverage')})"
     return "성공"
+
+
+def call_tool(tool: str, args: dict, tool_runner, emit: Emit) -> tuple[dict, str | None, str]:
+    """Tool을 호출하고 원본 응답 대신 결과 요약만 이벤트에 남긴다."""
+    call_id = uuid.uuid4().hex[:12]
+    emit("tool_call", {"tool": tool, "args": args, "call_id": call_id, "planned": True})
+    started = time.perf_counter()
+    result = tool_runner(tool, copy.deepcopy(args))
+    elapsed_ms = round((time.perf_counter() - started) * 1000, 1)
+    ok = isinstance(result, dict) and result.get("ok") is True
+    summary = summarize_result(tool, result)
+    code = None if ok else summary
+    emit("tool_result", {"tool": tool, "call_id": call_id, "ok": ok, "error_code": code,
+                         "elapsed_ms": elapsed_ms, "summary": summary})
+    return result, code, summary
 
 
 def _compact_base_rate(data: dict) -> dict | None:
@@ -85,19 +103,10 @@ def execute_steps(steps: list[dict], state: dict, tool_runner, emit: Emit) -> tu
                               "reason": "이미 조회한 결과 재사용", "by": "rule"})
             continue
         calls += 1
-        call_id = uuid.uuid4().hex[:12]
-        emit("tool_call", {"tool": tool, "args": args, "call_id": call_id, "planned": True})
-        started = time.perf_counter()
-        result = tool_runner(tool, copy.deepcopy(args))
-        elapsed_ms = round((time.perf_counter() - started) * 1000, 1)
-        ok = isinstance(result, dict) and result.get("ok") is True
-        code = None if ok else _error_code(result)
-        summary = summarize_result(tool, result)
-        emit("tool_result", {"tool": tool, "call_id": call_id, "ok": ok, "error_code": code,
-                             "elapsed_ms": elapsed_ms, "summary": summary})
+        result, code, summary = call_tool(tool, args, tool_runner, emit)
         cache[key] = result
         evidence.append({"tool": tool, "summary": summary})
-        if not ok:
+        if code is not None:
             errors.append({"tool": tool, "code": code})
             round_errors.append({"tool": tool, "code": code})
             continue

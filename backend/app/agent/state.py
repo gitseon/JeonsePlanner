@@ -78,4 +78,8 @@ class PlannerState(TypedDict, total=False):
     evidence: list[dict]             # 이번 턴 실제 호출 [{"tool","summary"}]
     data_notes: list[str]            # 실거래 Tool 의 note(중복 제거)
     reply_text: str | None           # other(사용법 안내)·regulation(rag) 답변 문장
+    regulation_question: str | None
+    rag_notice: str | None
+    sources: list[dict]              # 인용된 출처의 메타데이터
+    run_verdict: dict | None
     answer: dict

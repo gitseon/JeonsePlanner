@@ -5,6 +5,7 @@
 - 대화 기억은 체크포인터(thread_id=session_id)에 conditions·history 만 남긴다. Tool 원본은 respond 가 비운다(F3010).
 """
 import copy
+import logging
 from dataclasses import asdict
 from datetime import date
 
@@ -12,18 +13,23 @@ from langgraph.checkpoint.memory import MemorySaver
 from langgraph.graph import END, START, StateGraph
 
 from app.agent.analyze import analyze, merge_conditions, missing_for_plan
-from app.agent.executor import execute_steps, is_unavailable
+from app.agent.executor import REGULATIONS, call_tool, execute_steps, is_unavailable
 from app.agent.judge import evaluate
 from app.agent.planning import build_plan
-from app.agent.respond import compose_answer, summarize_turn, usage_reply
+from app.agent.respond import (
+    INSUFFICIENT, NO_INDEX_TEXT, RAG_FAILED_TEXT, RAG_NOTICE, build_rag_prompt, compose_answer,
+    finish_regulation_answer, summarize_turn, usage_reply,
+)
 from app.agent.state import Conditions, PlannerState
 from app.events.bus import Event, EventBus
 from app.tools.registry import run_tool
+from app.tools.regulation import MAX_QUESTION_CHARS
+
+logger = logging.getLogger(__name__)
 
 HISTORY_TURNS = 5
 REPLAN_REASON = "조건을 충족하는 후보가 없음"
 STRATEGIES = {1: "기간 확대(6개월)", 2: "인접 구 탐색", 3: "금융권 확대(보험)"}
-RAG_PLACEHOLDER = "규정 검색 기능은 아직 연결되지 않았습니다."
 RECURSION_LIMIT = 100
 
 
@@ -36,7 +42,8 @@ def _fresh_turn() -> dict:
     """턴마다 초기화하는 값(conditions·history 는 여기 없다 — 턴을 넘어 유지)."""
     return {"plan": [], "tool_cache": {}, "deals": [], "products": [], "base_rate": None, "fits": [], "excluded": [],
             "criteria": {}, "replan_round": 0, "stop_reason": None, "missing": [], "tool_errors": [],
-            "evidence": [], "data_notes": [], "reply_text": None, "answer": {}}
+            "evidence": [], "data_notes": [], "reply_text": None, "answer": {},
+            "regulation_question": None, "rag_notice": None, "sources": [], "run_verdict": None}
 
 
 def _conditions(state: dict) -> Conditions:
@@ -56,8 +63,8 @@ def _pending_question(state: dict) -> str | None:
 
 
 def build_graph(llm_fast, llm_chat, bus: EventBus, settings, tool_runner=run_tool, checkpointer=None,
-                today_fn=date.today):
-    """컴파일된 그래프. llm_chat 은 규정 답변(Task 11)용으로 받아 둔다. checkpointer 가 없으면 메모리 체크포인터."""
+                today_fn=date.today, *, assess_run=None):
+    """컴파일된 그래프. checkpointer가 없으면 메모리 체크포인터를 사용한다."""
 
     def node(name: str):
         def deco(fn):
@@ -95,6 +102,9 @@ def build_graph(llm_fast, llm_chat, bus: EventBus, settings, tool_runner=run_too
         emit("decision", {"what": "intent", "choice": analysis.intent, "reason": analysis.reason, "by": "llm"})
         update = {**_fresh_turn(), "conditions": cond, "intent": analysis.intent,
                   "intent_reason": analysis.reason, "missing": missing}
+        if analysis.intent == "regulation":
+            question = (analysis.question or "").strip() or state["message"].strip()
+            update["regulation_question"] = question[:MAX_QUESTION_CHARS]
         return update, {"intent": analysis.intent, "reason": analysis.reason, "conditions": cond, "missing": missing}
 
     @node("plan")
@@ -133,17 +143,47 @@ def build_graph(llm_fast, llm_chat, bus: EventBus, settings, tool_runner=run_too
 
     @node("rag")
     def rag_node(state, emit):
-        return {"reply_text": RAG_PLACEHOLDER}, {"available": False}   # Task 11 에서 규정 검색으로 교체
+        question = state["regulation_question"]
+        result, code, summary = call_tool(REGULATIONS, {"question": question}, tool_runner, emit)
+        update = {"evidence": [{"tool": REGULATIONS, "summary": summary}], "regulation_question": None}
+        if code is not None:
+            notice = RAG_NOTICE.get(code, RAG_NOTICE["UPSTREAM_ERROR"])
+            update.update(reply_text=NO_INDEX_TEXT if code == "NO_INDEX" else notice, rag_notice=notice,
+                          tool_errors=[{"tool": REGULATIONS, "code": code}])
+            return update, {"available": False, "error_code": code}
+
+        data = result["data"]
+        sources = data["sources"]
+        coverage = data["coverage"]
+        text, cited = INSUFFICIENT, []
+        if sources:
+            try:
+                reply = llm_chat.invoke(build_rag_prompt(question, sources))
+                raw = reply.content
+                if isinstance(raw, list):
+                    raw = getattr(reply, "text", None)
+                text, cited = finish_regulation_answer(raw, sources, coverage)
+            except Exception as e:
+                logger.warning("regulation answer failed: %s", type(e).__name__)
+                text = RAG_FAILED_TEXT
+        update.update(reply_text=text, sources=cited)
+        return update, {"available": True, "coverage": coverage, "cited_sources": len(cited)}
 
     @node("respond")
     def respond_node(state, emit):
         s = dict(state)
+        if assess_run is not None:
+            try:
+                s["run_verdict"] = assess_run(s["session_id"], settings.max_replan, llm_chat)
+            except Exception as exc:
+                logger.warning("log assessment failed: %s", type(exc).__name__)
         if s.get("intent") == "other":
             s["reply_text"] = usage_reply(llm_fast, s.get("message") or "")
         answer = compose_answer(s)
         history = list(state.get("history") or [])
         history.append({"user": state.get("message") or "", "summary": summarize_turn(s)})
         update = {"answer": answer, "history": history[-HISTORY_TURNS:], "reply_text": s.get("reply_text"),
+                  "run_verdict": s.get("run_verdict"),
                   # 원본 Tool 응답은 턴이 끝나면 버린다(답변에는 요약·판정 결과만 남아 있다)
                   "tool_cache": {}, "deals": [], "products": [], "base_rate": None}
         return update, {"stop_reason": answer["stop_reason"], "recommendations": len(answer["recommendations"])}

@@ -118,6 +118,8 @@ def default_tools(deals=None, rate_max=4.8, products=None):
             return fail("NO_DATA")
         if tool == "get_base_rate":
             return BASE_RATE_OK
+        if tool == "search_regulations":
+            return fail("NO_INDEX")
         raise AssertionError(f"unexpected tool {tool}")
 
     return handler
@@ -264,12 +266,12 @@ def test_clarify_questions_for_gu(graph_factory):
     assert res2["clarify_questions"] == ["아직 서울 25개 구만 지원해요. 서울의 구 이름으로 다시 알려 주세요."]
 
 
-def test_regulation_placeholder(graph_factory):
+def test_regulation_no_index(graph_factory):
     reg = Analysis(intent="regulation", reason="중도상환수수료 질문", question="중도상환수수료는?")
     g, calls, events = graph_factory(analysis=reg)
     res = run_turn(g, "s1", "중도상환수수료가 뭐야?")
-    assert calls == []
-    assert res["text"] == "규정 검색 기능은 아직 연결되지 않았습니다."
+    assert calls == [{"tool": "search_regulations", "args": {"question": "중도상환수수료는?"}}]
+    assert res["tool_errors"] == [{"tool": "search_regulations", "code": "NO_INDEX"}]
     assert res["disclaimer"] == DISCLAIMER and res["intent"] == "regulation"
     assert [e.step for e in of(events, "step_start")] == ["analyze", "rag", "respond"]
     assert [e.step for e in of(events, "step_end")] == ["analyze", "rag", "respond"]

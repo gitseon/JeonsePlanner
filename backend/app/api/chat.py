@@ -20,7 +20,8 @@ INTERNAL = ErrorView(code="INTERNAL", message="요청을 처리하지 못했습�
 
 # run_turn 결과 중 응답에 그대로 옮기는 키(replans 는 이벤트에서 센다)
 _ANSWER_KEYS = ("text", "recommendations", "excluded", "criteria", "base_rate", "evidence", "data_notes", "clarify",
-                "clarify_questions", "stop_reason", "error_notice", "tool_errors", "disclaimer", "conditions", "intent")
+                "clarify_questions", "stop_reason", "error_notice", "tool_errors", "disclaimer", "conditions", "intent",
+                "sources")
 
 
 def build_steps(events: list[Event]) -> list[StepView]:

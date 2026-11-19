@@ -37,6 +37,7 @@
     search_jeonse_deals: "전세 실거래 조회",
     get_jeonse_loan_products: "전세자금대출 상품 조회",
     get_base_rate: "기준금리 조회",
+    search_regulations: "규정 근거 검색",
   };
 
   // ---------- 금액·표시 ----------

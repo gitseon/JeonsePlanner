@@ -3,12 +3,15 @@ import json
 from app.tools.base import Tool
 from app.tools.registry import TOOLS, catalog, main, run_tool
 
-NAMES = {"search_jeonse_deals", "get_jeonse_loan_products", "get_base_rate"}
+NAMES = {"search_jeonse_deals", "get_jeonse_loan_products", "get_base_rate", "search_regulations"}
 
 
-def test_catalog_three_external_tools():
-    assert {c["name"] for c in catalog()} == NAMES
-    assert set(TOOLS) == NAMES and all(isinstance(t, Tool) and t.kind == "external" for t in TOOLS.values())
+def test_catalog_three_external_tools_and_one_local():
+    assert {c["name"] for c in catalog()} == NAMES and len(TOOLS) == 4
+    assert set(TOOLS) == NAMES and all(isinstance(t, Tool) for t in TOOLS.values())
+    assert {n: t.kind for n, t in TOOLS.items()} == {
+        "search_jeonse_deals": "external", "get_jeonse_loan_products": "external", "get_base_rate": "external",
+        "search_regulations": "local"}
 
 
 def test_catalog_shape_exposes_only_name_description_parameters():
@@ -21,6 +24,7 @@ def test_catalog_shape_exposes_only_name_description_parameters():
     by = {c["name"]: c for c in cat}
     assert by["search_jeonse_deals"]["parameters"]["required"] == ["gu"]
     assert by["get_jeonse_loan_products"]["parameters"]["properties"]["fin_group"]["enum"] == ["bank", "insurance"]
+    assert by["search_regulations"]["parameters"]["required"] == ["question"]
     assert "기준금리" in by["get_base_rate"]["description"] and "개별 상품 금리" in by["get_base_rate"]["description"]
 
 
@@ -59,3 +63,4 @@ def test_main_prints_catalog_and_calls_without_keys(monkeypatch, capsys):
     for name in NAMES:
         assert name in out
     assert "INVALID_KEY" in out and "BAD_ARGUMENT" in out
+    assert "search_regulations" in out

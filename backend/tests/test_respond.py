@@ -39,8 +39,8 @@ def test_disclaimer_is_exact_fixed_text():
 def test_answer_keys_and_recommendation_line():
     a = compose_answer(state())
     assert set(a) == {"text", "recommendations", "excluded", "criteria", "base_rate", "evidence", "data_notes",
-                      "clarify", "clarify_questions", "stop_reason", "error_notice", "tool_errors", "disclaimer"}
-    assert a["disclaimer"] == FIXED_DISCLAIMER
+                      "clarify", "clarify_questions", "stop_reason", "error_notice", "tool_errors", "disclaimer", "sources"}
+    assert a["disclaimer"] == FIXED_DISCLAIMER and a["sources"] == []
     assert ("1. 공덕자이 84.9㎡(공덕동) 최근 전세 3억 원(2026-10-15 계약) — 우리은행 우리전세론, 대출 2억 2,000만 원, "
             "월 이자 최대 88만 원(최고 금리 4.8%)") in a["text"]
     assert a["recommendations"] == [fit()] and a["clarify"] == [] and a["clarify_questions"] == []
@@ -108,3 +108,37 @@ def test_summarize_turn_clarify_and_other():
     assert summarize_turn(state(intent="other", conditions={}, fits=[])) == "의도 other; 조건 없음"
     s2 = state(fits=[], stop_reason="REPLAN_LIMIT")
     assert summarize_turn(s2).endswith("; 적합 0건; 중단 REPLAN_LIMIT")
+
+
+# ---------- 규정 답변(rag) 조합 ----------
+
+def test_cited_numbers_uses_reglens_pattern():
+    from app.agent.respond import CITE_PATTERN, cited_numbers
+
+    assert CITE_PATTERN.pattern == r"\[근거\s*([\d,\s]+)\]"
+    assert cited_numbers("a [근거 1] b [근거2, 3] c [근거 4,5 ,6] [근거] [근거 x] 근거 7") == {1, 2, 3, 4, 5, 6}
+    assert cited_numbers("") == set() and cited_numbers(None) == set()
+
+
+def test_strip_dangling_keeps_valid_numbers_in_group():
+    from app.agent.respond import strip_dangling
+
+    assert strip_dangling("가 [근거 1, 5, 2] 나", {1, 2}) == "가 [근거 1, 2] 나"
+    assert strip_dangling("가 [근거 5] 나. 다 [근거 6].", {1}) == "가 나. 다."
+    assert strip_dangling("가 [근거 1]", {1}) == "가 [근거 1]"
+    assert strip_dangling("가 [근거 0] [근거 99999999999999999999]", {1}) == "가"
+
+
+def test_compose_regulation_answer_carries_sources_notice_and_disclaimer():
+    cited = [{"number": 2, "source_type": "법령 본문", "title": "T", "url": "https://www.law.go.kr/x", "articles": "제1조"}]
+    a = compose_answer({"intent": "regulation", "reply_text": "답 [근거 2]", "sources": cited,
+                        "rag_notice": "안내"})
+    assert a["text"] == "답 [근거 2]" and a["sources"] == cited and a["error_notice"] == "안내"
+    assert a["disclaimer"] == FIXED_DISCLAIMER and a["recommendations"] == []
+    assert compose_answer({"intent": "regulation"})["text"] == "규정 답변을 만들지 못했습니다. 잠시 후 다시 시도해 주세요."
+
+
+def test_other_intents_have_empty_sources():
+    assert compose_answer({"intent": "other", "reply_text": "x", "sources": [{"number": 1}]})["sources"] == []
+    assert compose_answer({"intent": "plan", "missing": ["gu"], "sources": [{"number": 1}]})["sources"] == []
+    assert compose_answer({"intent": "plan", "missing": ["gu"]})["error_notice"] is None

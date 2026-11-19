@@ -9,8 +9,9 @@ from app.tools.base import ErrorCode, Tool, fail
 from app.tools.ecos import ECOS_TOOL
 from app.tools.finlife import FINLIFE_TOOL
 from app.tools.molit import MOLIT_TOOL
+from app.tools.regulation import REGULATION_TOOL
 
-TOOLS: dict[str, Tool] = {t.name: t for t in (MOLIT_TOOL, FINLIFE_TOOL, ECOS_TOOL)}   # Task 11 에서 search_regulations(local) 추가
+TOOLS: dict[str, Tool] = {t.name: t for t in (MOLIT_TOOL, FINLIFE_TOOL, ECOS_TOOL, REGULATION_TOOL)}
 
 
 def catalog() -> list[dict]:
@@ -47,10 +48,12 @@ def main() -> None:
         ("search_jeonse_deals", {"gu": "마포구", "months": 1}, {"gu": "판교구"}),
         ("get_jeonse_loan_products", {"fin_group": "bank"}, {"fin_group": "저축은행"}),
         ("get_base_rate", {"months": 3}, {"months": 0}),
+        ("search_regulations", None, {"question": ""}),    # 정상 호출은 임베딩 API 를 부르므로 예시에서 뺀다
     ]
     for name, good, bad in samples:
         print(name)
-        _show(f"정상 {good}", run_tool(name, good))
+        if good is not None:
+            _show(f"정상 {good}", run_tool(name, good))
         _show(f"잘못된 입력 {bad}", run_tool(name, bad))
     print("unknown")
     _show("run_tool('nope')", run_tool("nope", {}))

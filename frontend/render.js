@@ -12,6 +12,19 @@
     return el("ul", {}, items.map((t) => el("li", { text: t })));
   }
 
+  function sourceRow(source) {
+    const details = [source.title, source.articles, source.source_type].filter(Boolean).join(" · ");
+    const text = "[근거 " + source.number + "] " + (details || "제목 없음");
+    let url;
+    try {
+      url = new URL(source.url);
+    } catch {
+      return el("li", { text });
+    }
+    if (url.protocol !== "https:" || url.username || url.password) return el("li", { text });
+    return el("li", {}, el("a", { text, attrs: { href: url.href, target: "_blank", rel: "noopener noreferrer" } }));
+  }
+
   function recommendationRow(rec, conditions, hooks) {
     const noLoan = rec.loan_won === 0;
     const apt = (rec.apt_nm || "-") + (rec.umd_nm ? " (" + rec.umd_nm + ")" : "");
@@ -68,6 +81,8 @@
     if (data.text) {
       card.appendChild(el("div", { cls: "answer-text" }, data.text.split("\n").map((line) => el("p", { text: line }))));
     }
+    const sources = (data.sources || []).filter((source) => source && Number.isInteger(source.number));
+    if (sources.length) card.appendChild(section("인용 출처", el("ul", {}, sources.map(sourceRow))));
     if (data.error_notice) card.appendChild(el("div", { cls: "notice notice-warn", text: data.error_notice }));
     const questions = data.clarify_questions || [];
     if (questions.length) card.appendChild(section("확인이 필요해요", questions.map((q) => el("p", { cls: "question", text: q }))));

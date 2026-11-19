@@ -42,6 +42,17 @@ def test_chat_returns_full_answer_and_generated_session(client_fake_graph, fake_
                       "disclaimer", "conditions", "steps", "replans", "intent", "error", "sources"}
 
 
+def test_chat_returns_regulation_sources(client_fake_graph, fake_graphs):
+    sources = [{"number": 2, "source_type": "법령 본문", "title": "은행업감독규정",
+                "articles": "제28조의2", "url": "https://www.law.go.kr/행정규칙/은행업감독규정"}]
+    fake_graphs.kwargs = {"answer": {"text": "답변 [근거 2]", "sources": sources}}
+
+    response = client_fake_graph.post("/api/chat", json={"message": "중도상환수수료 규정이 있어?"})
+
+    assert response.status_code == 200
+    assert response.json()["sources"] == sources
+
+
 def test_session_id_is_kept_and_graph_shared_across_requests(client_fake_graph, fake_graphs):
     for _ in range(2):
         r = client_fake_graph.post("/api/chat", json={"session_id": "abc_DEF-123", "message": "hi"})
