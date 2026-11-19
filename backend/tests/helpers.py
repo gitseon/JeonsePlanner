@@ -23,3 +23,21 @@ def molit_xml(items: list[dict], total: int | None = None) -> str:
         f"<body><items>{rows}</items><numOfRows>1000</numOfRows><pageNo>1</pageNo>"
         f"<totalCount>{n}</totalCount></body></response>"
     )
+
+
+def finlife_json(base: list[dict], options: list[dict], page: int = 1, max_page: int = 1,
+                 err_cd: str = "000", err_msg: str = "정상") -> str:
+    """FSS 전세자금대출 응답 JSON(synthetic — replace with real sample)."""
+    import json
+
+    return json.dumps({"result": {
+        "prdt_div": "R", "total_count": len(base), "max_page_no": max_page, "now_page_no": page,
+        "err_cd": err_cd, "err_msg": err_msg, "baseList": base, "optionList": options,
+    }}, ensure_ascii=False)
+
+
+def ecos_json(rows: list[dict]) -> str:
+    """ECOS StatisticSearch 성공 응답 JSON(synthetic — replace with real sample)."""
+    import json
+
+    return json.dumps({"StatisticSearch": {"list_total_count": len(rows), "row": rows}}, ensure_ascii=False)

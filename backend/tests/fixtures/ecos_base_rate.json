@@ -1,0 +1,15 @@
+{"_note": "synthetic — replace with real sample (scripts/check_apis.py saves real fixtures)", "StatisticSearch": {"list_total_count": 13, "row": [
+ {"STAT_CODE": "722Y001", "STAT_NAME": "한국은행 기준금리", "ITEM_CODE1": "0101000", "ITEM_NAME1": "한국은행 기준금리", "UNIT_NAME": "연%", "TIME": "202511", "DATA_VALUE": "2.75"},
+ {"STAT_CODE": "722Y001", "STAT_NAME": "한국은행 기준금리", "ITEM_CODE1": "0101000", "ITEM_NAME1": "한국은행 기준금리", "UNIT_NAME": "연%", "TIME": "202512", "DATA_VALUE": "2.75"},
+ {"STAT_CODE": "722Y001", "STAT_NAME": "한국은행 기준금리", "ITEM_CODE1": "0101000", "ITEM_NAME1": "한국은행 기준금리", "UNIT_NAME": "연%", "TIME": "202601", "DATA_VALUE": "2.75"},
+ {"STAT_CODE": "722Y001", "STAT_NAME": "한국은행 기준금리", "ITEM_CODE1": "0101000", "ITEM_NAME1": "한국은행 기준금리", "UNIT_NAME": "연%", "TIME": "202602", "DATA_VALUE": "2.75"},
+ {"STAT_CODE": "722Y001", "STAT_NAME": "한국은행 기준금리", "ITEM_CODE1": "0101000", "ITEM_NAME1": "한국은행 기준금리", "UNIT_NAME": "연%", "TIME": "202603", "DATA_VALUE": "2.50"},
+ {"STAT_CODE": "722Y001", "STAT_NAME": "한국은행 기준금리", "ITEM_CODE1": "0101000", "ITEM_NAME1": "한국은행 기준금리", "UNIT_NAME": "연%", "TIME": "202604", "DATA_VALUE": "2.50"},
+ {"STAT_CODE": "722Y001", "STAT_NAME": "한국은행 기준금리", "ITEM_CODE1": "0101000", "ITEM_NAME1": "한국은행 기준금리", "UNIT_NAME": "연%", "TIME": "202605", "DATA_VALUE": "2.50"},
+ {"STAT_CODE": "722Y001", "STAT_NAME": "한국은행 기준금리", "ITEM_CODE1": "0101000", "ITEM_NAME1": "한국은행 기준금리", "UNIT_NAME": "연%", "TIME": "202606", "DATA_VALUE": "2.50"},
+ {"STAT_CODE": "722Y001", "STAT_NAME": "한국은행 기준금리", "ITEM_CODE1": "0101000", "ITEM_NAME1": "한국은행 기준금리", "UNIT_NAME": "연%", "TIME": "202607", "DATA_VALUE": "2.50"},
+ {"STAT_CODE": "722Y001", "STAT_NAME": "한국은행 기준금리", "ITEM_CODE1": "0101000", "ITEM_NAME1": "한국은행 기준금리", "UNIT_NAME": "연%", "TIME": "202608", "DATA_VALUE": "2.50"},
+ {"STAT_CODE": "722Y001", "STAT_NAME": "한국은행 기준금리", "ITEM_CODE1": "0101000", "ITEM_NAME1": "한국은행 기준금리", "UNIT_NAME": "연%", "TIME": "202609", "DATA_VALUE": "2.50"},
+ {"STAT_CODE": "722Y001", "STAT_NAME": "한국은행 기준금리", "ITEM_CODE1": "0101000", "ITEM_NAME1": "한국은행 기준금리", "UNIT_NAME": "연%", "TIME": "202610", "DATA_VALUE": "2.50"},
+ {"STAT_CODE": "722Y001", "STAT_NAME": "한국은행 기준금리", "ITEM_CODE1": "0101000", "ITEM_NAME1": "한국은행 기준금리", "UNIT_NAME": "연%", "TIME": "202611", "DATA_VALUE": "2.50"}
+]}}

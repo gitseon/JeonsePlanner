@@ -1,3 +1,4 @@
+import json
 import sys
 import xml.etree.ElementTree as ET
 from pathlib import Path
@@ -65,3 +66,62 @@ def fake_timeout(monkeypatch):
         raise requests.Timeout(f"Read timed out. url={url}?serviceKey={params['serviceKey']}")
 
     monkeypatch.setattr("requests.get", boom)
+
+
+def _install_finlife(monkeypatch, mutate=None):
+    """FSS 가짜 응답. 픽스처 JSON 을 그대로(또는 mutate 로 고쳐) 돌려주고, 호출 기록은 .calls."""
+    monkeypatch.setenv("FSS_FINLIFE_KEY", "TESTKEY")
+    data = json.loads((FIXTURES / "finlife_bank.json").read_text(encoding="utf-8"))
+    if mutate:
+        mutate(data["result"])
+    text = json.dumps(data, ensure_ascii=False)
+
+    class Fake:
+        def __init__(self):
+            self.calls: list[dict] = []
+
+        def __call__(self, url, params=None, timeout=None, **kw):
+            self.calls.append({"url": url, "params": dict(params or {}), "timeout": timeout})
+            return FakeResponse(text)
+
+    fake = Fake()
+    monkeypatch.setattr("requests.get", fake)
+    return fake
+
+
+@pytest.fixture
+def fake_finlife(monkeypatch):
+    return _install_finlife(monkeypatch)
+
+
+@pytest.fixture
+def fake_finlife_missing_rate(monkeypatch):
+    """두 번째 옵션(가나 변동금리)의 최고금리가 비어 있다."""
+    def blank(result):
+        result["optionList"][1]["lend_rate_max"] = ""
+
+    return _install_finlife(monkeypatch, blank)
+
+
+@pytest.fixture
+def fake_ecos(monkeypatch):
+    """ECOS 가짜 응답. URL 경로의 시작~끝 월 범위로 픽스처 행을 걸러 실제 API처럼 돌려준다. 호출 기록은 .calls."""
+    monkeypatch.setenv("ECOS_KEY", "TESTKEY")
+    rows = json.loads((FIXTURES / "ecos_base_rate.json").read_text(encoding="utf-8"))["StatisticSearch"]["row"]
+
+    class Fake:
+        def __init__(self):
+            self.calls: list[dict] = []
+
+        def __call__(self, url, params=None, timeout=None, **kw):
+            self.calls.append({"url": url, "params": params, "timeout": timeout})
+            parts = url.split("/")
+            start, end = parts[-3], parts[-2]
+            keep = [r for r in rows if start <= r["TIME"] <= end]
+            if not keep:
+                return FakeResponse(json.dumps({"RESULT": {"CODE": "INFO-200", "MESSAGE": "해당하는 데이터가 없습니다."}}))
+            return FakeResponse(json.dumps({"StatisticSearch": {"list_total_count": len(keep), "row": keep}}))
+
+    fake = Fake()
+    monkeypatch.setattr("requests.get", fake)
+    return fake
