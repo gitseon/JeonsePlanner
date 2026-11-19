@@ -4,16 +4,9 @@ from fastapi import APIRouter, Depends
 from app.api.deps import current_settings
 from app.config import Settings
 from app.schemas import HealthOut
+from app.tools.regulation import index_ready
 
 router = APIRouter(prefix="/api", tags=["상태"])
-
-
-def _index_ready(settings: Settings) -> bool:
-    d = settings.reglens_chroma_dir
-    try:
-        return d.is_dir() and any(d.iterdir())
-    except OSError:
-        return False
 
 
 @router.get("/health", response_model=HealthOut, summary="키·규정 색인 설정 여부")
@@ -23,5 +16,5 @@ def health(settings: Settings = Depends(current_settings)):
         data_go_kr_key=bool(settings.data_go_kr_key),
         fss_key=bool(settings.fss_finlife_key),
         ecos_key=bool(settings.ecos_key),
-        rag_index=_index_ready(settings),
+        rag_index=index_ready(settings.reglens_chroma_dir),
     )

@@ -76,6 +76,30 @@ def _collection(client, name: str):
         return None
 
 
+def index_ready(path: Path | str) -> bool:
+    """검색 Tool 이 NO_INDEX 로 거절하지 않을 색인인가(health 와 같은 기준). 파일이 있고 메타데이터 컬렉션에 항목이 있어야 한다.
+
+    임베딩·키는 쓰지 않는다. 폴더·컬렉션을 만들지 않고, 어떤 실패도 False 다."""
+    path = Path(path)
+    if not _has_index_files(path):
+        return False
+    client = None
+    try:
+        client = open_client(path)
+        meta_col = _collection(client, META_COLLECTION)
+        return meta_col is not None and meta_col.count() > 0
+    except Exception as e:  # noqa: BLE001 - 깨진 색인도 '준비 안 됨'
+        logger.warning("index_ready failed: %s", type(e).__name__)
+        return False
+    finally:
+        if client is not None:
+            try:
+                with _client_lifecycle_lock:
+                    client.close()
+            except Exception:  # noqa: BLE001
+                pass
+
+
 def docs_where(item_ids: list[str]) -> dict:
     """선택한 항목의 현행 문서만. 항목 자기 본문의 지난 버전(historical)과 다른 항목의 문서는 섞지 않는다."""
     scope = {"item_id": {"$eq": item_ids[0]}} if len(item_ids) == 1 else {"item_id": {"$in": item_ids}}

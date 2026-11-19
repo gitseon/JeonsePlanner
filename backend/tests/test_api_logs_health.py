@@ -3,6 +3,7 @@ from concurrent.futures import ThreadPoolExecutor
 
 import app.config  # noqa: F401  (.env 를 import 시점에 한 번 읽는다 — 테스트가 환경변수를 바꾸기 전에)
 import pytest
+from test_regulation import build_index
 
 SCRIPT = [
     ("step_start", "analyze", {}),
@@ -60,9 +61,7 @@ def test_health_has_no_values(client, monkeypatch, tmp_path):
     for name, value in (("GMS_KEY", "SECRET-LLM-1"), ("DATA_GO_KR_KEY", "SECRET-DATA-2"),
                         ("FSS_FINLIFE_KEY", "SECRET-FSS-3"), ("ECOS_KEY", "SECRET-ECOS-4")):
         monkeypatch.setenv(name, value)
-    chroma = tmp_path / "chroma"
-    chroma.mkdir()
-    (chroma / "chroma.sqlite3").write_bytes(b"x")
+    chroma = build_index(tmp_path / "chroma")                 # 실제 Chroma(메타데이터 컬렉션에 항목 있음)
     monkeypatch.setenv("REGLENS_CHROMA_DIR", str(chroma))
     r = client.get("/api/health")
     assert r.status_code == 200
@@ -80,6 +79,53 @@ def test_health_reports_missing_keys_and_index(client, monkeypatch, tmp_path):
     assert client.get("/api/health").json() == expected
     monkeypatch.setenv("GMS_KEY", "k")
     assert client.get("/api/health").json()["llm_key"] is True
+
+
+def _rag_index(client, monkeypatch, path) -> bool:
+    monkeypatch.setenv("REGLENS_CHROMA_DIR", str(path))
+    return client.get("/api/health").json()["rag_index"]
+
+
+def _tool_says_no_index(monkeypatch, path) -> bool:
+    from app.tools.regulation import search_regulations
+
+    monkeypatch.setenv("REGLENS_CHROMA_DIR", str(path))
+    result = search_regulations("중도상환수수료")        # 색인이 있으면 임베딩 단계에서 키 오류(INVALID_KEY)가 난다
+    return result["ok"] is False and result["error"]["code"] == "NO_INDEX"
+
+
+def test_health_rag_index_false_for_empty_dir(client, monkeypatch, tmp_path):
+    (tmp_path / "chroma").mkdir()
+    assert _rag_index(client, monkeypatch, tmp_path / "chroma") is False
+    assert _tool_says_no_index(monkeypatch, tmp_path / "chroma")
+
+
+def test_health_rag_index_false_for_dir_with_only_seed_subfolder(client, monkeypatch, tmp_path):
+    chroma = tmp_path / "chroma"
+    (chroma / "seed").mkdir(parents=True)                       # seed_reglens.py 가 만드는 하위 폴더 — 색인이 아니다
+    (chroma / "seed" / "note.txt").write_text("x")
+    assert _rag_index(client, monkeypatch, chroma) is False
+    assert _tool_says_no_index(monkeypatch, chroma)
+
+
+def test_health_rag_index_false_for_unreadable_sqlite_file(client, monkeypatch, tmp_path):
+    chroma = tmp_path / "chroma"
+    chroma.mkdir()
+    (chroma / "chroma.sqlite3").write_bytes(b"not a database")
+    assert _rag_index(client, monkeypatch, chroma) is False
+
+
+def test_health_rag_index_false_when_meta_collection_is_empty(client, monkeypatch, tmp_path):
+    chroma = build_index(tmp_path / "chroma", meta=[])
+    assert _rag_index(client, monkeypatch, chroma) is False
+    assert _tool_says_no_index(monkeypatch, chroma)
+
+
+def test_health_rag_index_true_for_populated_meta_collection_and_tool_agrees(client, monkeypatch, tmp_path):
+    chroma = build_index(tmp_path / "chroma")
+    assert _rag_index(client, monkeypatch, chroma) is True
+    assert not _tool_says_no_index(monkeypatch, chroma)
+    assert client.get("/api/health").json()["rag_index"] is True      # 읽기만 한다 — 두 번 불러도 같다
 
 
 # ---------- lifespan ----------
