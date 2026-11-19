@@ -213,7 +213,9 @@ def check_llm(s) -> None:
             """도시의 날씨를 돌려준다."""
             return "맑음"
 
-        llm = ChatOpenAI(model=s.fast_model, api_key=s.gms_key, base_url=s.gms_base_url, timeout=30)
+        # GMS의 함수 호출 진단은 추론 수준을 명시적으로 끈다.
+        llm = ChatOpenAI(model=s.fast_model, api_key=s.gms_key, base_url=s.gms_base_url, timeout=30,
+                         reasoning_effort="none")
         pong = llm.invoke("ping")
         resp = llm.bind_tools([get_weather]).invoke("서울 날씨를 get_weather 도구로 알려줘")
         calls = [c.get("name") for c in resp.tool_calls]

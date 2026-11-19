@@ -1,0 +1,3086 @@
+{
+  "mode": "live",
+  "configured": {
+    "gms_key": true,
+    "data_go_kr_key": true,
+    "fss_finlife_key": false,
+    "ecos_key": false
+  },
+  "cases": [
+    {
+      "case": 1,
+      "request": "마포구에서 전세 3억 이하, 자기자금 8천만 원, 월 이자 100만 원 이하",
+      "elapsed_ms": 3513,
+      "status": 200,
+      "answer": {
+        "session_id": "live-1",
+        "text": "전세 실거래·전세자금대출 상품 정보를 가져오지 못해 계획을 세우지 못했습니다. 외부 데이터 API 키가 설정되지 않았거나 올바르지 않아 조회하지 못했습니다. README의 키 설정 절차를 확인해 주세요.",
+        "recommendations": [],
+        "excluded": [],
+        "criteria": {},
+        "base_rate": null,
+        "evidence": [
+          {
+            "tool": "search_jeonse_deals",
+            "summary": "INVALID_KEY"
+          },
+          {
+            "tool": "get_jeonse_loan_products",
+            "summary": "INVALID_KEY"
+          },
+          {
+            "tool": "get_base_rate",
+            "summary": "INVALID_KEY"
+          }
+        ],
+        "data_notes": [],
+        "clarify": [],
+        "clarify_questions": [],
+        "stop_reason": "TOOL_UNAVAILABLE",
+        "error_notice": "외부 데이터 API 키가 설정되지 않았거나 올바르지 않아 조회하지 못했습니다. README의 키 설정 절차를 확인해 주세요.",
+        "tool_errors": [
+          {
+            "tool": "search_jeonse_deals",
+            "code": "INVALID_KEY"
+          },
+          {
+            "tool": "get_jeonse_loan_products",
+            "code": "INVALID_KEY"
+          },
+          {
+            "tool": "get_base_rate",
+            "code": "INVALID_KEY"
+          }
+        ],
+        "disclaimer": "이 결과는 공개된 실거래·금융상품 공시 정보로 계산한 참고 자료입니다. 실제 대출 가능 여부와 금리·한도는 금융회사 심사에 따라 달라지며, 금융 전문가의 상담을 대신하지 않습니다.",
+        "conditions": {
+          "gu": "마포구",
+          "area_min_m2": null,
+          "apt_nm": null,
+          "repay_type": null,
+          "deposit_max_won": 300000000,
+          "own_funds_won": 80000000,
+          "monthly_cap_won": 1000000
+        },
+        "steps": [
+          {
+            "seq": 1,
+            "type": "step_start",
+            "step": "analyze",
+            "tool": null,
+            "ok": null,
+            "error_code": null,
+            "elapsed_ms": null,
+            "round": 0
+          },
+          {
+            "seq": 2,
+            "type": "decision",
+            "step": "analyze",
+            "tool": null,
+            "ok": null,
+            "error_code": null,
+            "elapsed_ms": null,
+            "round": 0
+          },
+          {
+            "seq": 3,
+            "type": "step_end",
+            "step": "analyze",
+            "tool": null,
+            "ok": null,
+            "error_code": null,
+            "elapsed_ms": null,
+            "round": 0
+          },
+          {
+            "seq": 4,
+            "type": "step_start",
+            "step": "plan",
+            "tool": null,
+            "ok": null,
+            "error_code": null,
+            "elapsed_ms": null,
+            "round": 0
+          },
+          {
+            "seq": 5,
+            "type": "step_end",
+            "step": "plan",
+            "tool": null,
+            "ok": null,
+            "error_code": null,
+            "elapsed_ms": null,
+            "round": 0
+          },
+          {
+            "seq": 6,
+            "type": "step_start",
+            "step": "execute",
+            "tool": null,
+            "ok": null,
+            "error_code": null,
+            "elapsed_ms": null,
+            "round": 0
+          },
+          {
+            "seq": 7,
+            "type": "tool_call",
+            "step": "execute",
+            "tool": "search_jeonse_deals",
+            "ok": null,
+            "error_code": null,
+            "elapsed_ms": null,
+            "round": 0
+          },
+          {
+            "seq": 8,
+            "type": "tool_result",
+            "step": "execute",
+            "tool": "search_jeonse_deals",
+            "ok": false,
+            "error_code": "INVALID_KEY",
+            "elapsed_ms": 220.8,
+            "round": 0
+          },
+          {
+            "seq": 9,
+            "type": "tool_call",
+            "step": "execute",
+            "tool": "get_jeonse_loan_products",
+            "ok": null,
+            "error_code": null,
+            "elapsed_ms": null,
+            "round": 0
+          },
+          {
+            "seq": 10,
+            "type": "tool_result",
+            "step": "execute",
+            "tool": "get_jeonse_loan_products",
+            "ok": false,
+            "error_code": "INVALID_KEY",
+            "elapsed_ms": 0.0,
+            "round": 0
+          },
+          {
+            "seq": 11,
+            "type": "tool_call",
+            "step": "execute",
+            "tool": "get_base_rate",
+            "ok": null,
+            "error_code": null,
+            "elapsed_ms": null,
+            "round": 0
+          },
+          {
+            "seq": 12,
+            "type": "tool_result",
+            "step": "execute",
+            "tool": "get_base_rate",
+            "ok": false,
+            "error_code": "INVALID_KEY",
+            "elapsed_ms": 0.0,
+            "round": 0
+          },
+          {
+            "seq": 13,
+            "type": "decision",
+            "step": "execute",
+            "tool": null,
+            "ok": null,
+            "error_code": null,
+            "elapsed_ms": null,
+            "round": 0
+          },
+          {
+            "seq": 14,
+            "type": "step_end",
+            "step": "execute",
+            "tool": null,
+            "ok": null,
+            "error_code": null,
+            "elapsed_ms": null,
+            "round": 0
+          },
+          {
+            "seq": 15,
+            "type": "step_start",
+            "step": "respond",
+            "tool": null,
+            "ok": null,
+            "error_code": null,
+            "elapsed_ms": null,
+            "round": 0
+          },
+          {
+            "seq": 16,
+            "type": "step_end",
+            "step": "respond",
+            "tool": null,
+            "ok": null,
+            "error_code": null,
+            "elapsed_ms": null,
+            "round": 0
+          }
+        ],
+        "replans": 0,
+        "intent": "plan",
+        "error": null,
+        "sources": []
+      },
+      "logs": [
+        {
+          "seq": 1,
+          "ts": "2026-11-19T12:06:24",
+          "type": "step_start",
+          "step": "analyze",
+          "payload": {}
+        },
+        {
+          "seq": 2,
+          "ts": "2026-11-19T12:06:26",
+          "type": "decision",
+          "step": "analyze",
+          "payload": {
+            "what": "intent",
+            "choice": "plan",
+            "reason": "마포구에서 전세 3억 원 이하, 자기자금 8천만 원, 월 이자 100만 원 이하로 전세자금 대출을 계획합니다.",
+            "by": "llm"
+          }
+        },
+        {
+          "seq": 3,
+          "ts": "2026-11-19T12:06:26",
+          "type": "step_end",
+          "step": "analyze",
+          "payload": {
+            "intent": "plan",
+            "reason": "마포구에서 전세 3억 원 이하, 자기자금 8천만 원, 월 이자 100만 원 이하로 전세자금 대출을 계획합니다.",
+            "conditions": {
+              "gu": "마포구",
+              "area_min_m2": null,
+              "apt_nm": null,
+              "repay_type": null,
+              "deposit_max_won": 300000000,
+              "own_funds_won": 80000000,
+              "monthly_cap_won": 1000000
+            },
+            "missing": []
+          }
+        },
+        {
+          "seq": 4,
+          "ts": "2026-11-19T12:06:26",
+          "type": "step_start",
+          "step": "plan",
+          "payload": {}
+        },
+        {
+          "seq": 5,
+          "ts": "2026-11-19T12:06:26",
+          "type": "step_end",
+          "step": "plan",
+          "payload": {
+            "round": 0,
+            "steps": [
+              {
+                "tool": "search_jeonse_deals",
+                "args": {
+                  "gu": "마포구",
+                  "months": 3,
+                  "deposit_max_won": 300000000
+                },
+                "fixed": [
+                  "gu",
+                  "deposit_max_won"
+                ]
+              },
+              {
+                "tool": "get_jeonse_loan_products",
+                "args": {
+                  "fin_group": "bank"
+                },
+                "fixed": []
+              },
+              {
+                "tool": "get_base_rate",
+                "args": {},
+                "fixed": []
+              }
+            ]
+          }
+        },
+        {
+          "seq": 6,
+          "ts": "2026-11-19T12:06:26",
+          "type": "step_start",
+          "step": "execute",
+          "payload": {}
+        },
+        {
+          "seq": 7,
+          "ts": "2026-11-19T12:06:26",
+          "type": "tool_call",
+          "step": "execute",
+          "payload": {
+            "tool": "search_jeonse_deals",
+            "args": {
+              "gu": "마포구",
+              "months": 3,
+              "deposit_max_won": 300000000
+            },
+            "call_id": "7cca8ed68ef9",
+            "planned": true
+          }
+        },
+        {
+          "seq": 8,
+          "ts": "2026-11-19T12:06:27",
+          "type": "tool_result",
+          "step": "execute",
+          "payload": {
+            "tool": "search_jeonse_deals",
+            "call_id": "7cca8ed68ef9",
+            "ok": false,
+            "error_code": "INVALID_KEY",
+            "elapsed_ms": 220.8,
+            "summary": "INVALID_KEY"
+          }
+        },
+        {
+          "seq": 9,
+          "ts": "2026-11-19T12:06:27",
+          "type": "tool_call",
+          "step": "execute",
+          "payload": {
+            "tool": "get_jeonse_loan_products",
+            "args": {
+              "fin_group": "bank"
+            },
+            "call_id": "084e6c0f0f70",
+            "planned": true
+          }
+        },
+        {
+          "seq": 10,
+          "ts": "2026-11-19T12:06:27",
+          "type": "tool_result",
+          "step": "execute",
+          "payload": {
+            "tool": "get_jeonse_loan_products",
+            "call_id": "084e6c0f0f70",
+            "ok": false,
+            "error_code": "INVALID_KEY",
+            "elapsed_ms": 0.0,
+            "summary": "INVALID_KEY"
+          }
+        },
+        {
+          "seq": 11,
+          "ts": "2026-11-19T12:06:27",
+          "type": "tool_call",
+          "step": "execute",
+          "payload": {
+            "tool": "get_base_rate",
+            "args": {},
+            "call_id": "3ec731cc9756",
+            "planned": true
+          }
+        },
+        {
+          "seq": 12,
+          "ts": "2026-11-19T12:06:27",
+          "type": "tool_result",
+          "step": "execute",
+          "payload": {
+            "tool": "get_base_rate",
+            "call_id": "3ec731cc9756",
+            "ok": false,
+            "error_code": "INVALID_KEY",
+            "elapsed_ms": 0.0,
+            "summary": "INVALID_KEY"
+          }
+        },
+        {
+          "seq": 13,
+          "ts": "2026-11-19T12:06:27",
+          "type": "decision",
+          "step": "execute",
+          "payload": {
+            "what": "replan",
+            "choice": "stop",
+            "reason": "외부 데이터 조회 불가(재시도해도 같은 결과)",
+            "by": "rule"
+          }
+        },
+        {
+          "seq": 14,
+          "ts": "2026-11-19T12:06:27",
+          "type": "step_end",
+          "step": "execute",
+          "payload": {
+            "round": 0,
+            "calls": 3,
+            "reused": 0,
+            "errors": [
+              {
+                "tool": "search_jeonse_deals",
+                "code": "INVALID_KEY"
+              },
+              {
+                "tool": "get_jeonse_loan_products",
+                "code": "INVALID_KEY"
+              },
+              {
+                "tool": "get_base_rate",
+                "code": "INVALID_KEY"
+              }
+            ]
+          }
+        },
+        {
+          "seq": 15,
+          "ts": "2026-11-19T12:06:27",
+          "type": "step_start",
+          "step": "respond",
+          "payload": {}
+        },
+        {
+          "seq": 16,
+          "ts": "2026-11-19T12:06:27",
+          "type": "step_end",
+          "step": "respond",
+          "payload": {
+            "stop_reason": "TOOL_UNAVAILABLE",
+            "recommendations": 0
+          }
+        }
+      ],
+      "verdict": {
+        "session_id": "live-1",
+        "verdict": "normal",
+        "warnings": [],
+        "diagnosis": null,
+        "created_at": "2026-11-19T03:06:27.012337+00:00"
+      }
+    },
+    {
+      "case": 2,
+      "request": "마포구 전세 2억 이하 84㎡ 이상, 자기자금 5천, 월 이자 50만 원 이하",
+      "elapsed_ms": 3724,
+      "status": 200,
+      "answer": {
+        "session_id": "live-2",
+        "text": "전세 실거래·전세자금대출 상품 정보를 가져오지 못해 계획을 세우지 못했습니다. 외부 데이터 API 키가 설정되지 않았거나 올바르지 않아 조회하지 못했습니다. README의 키 설정 절차를 확인해 주세요.",
+        "recommendations": [],
+        "excluded": [],
+        "criteria": {},
+        "base_rate": null,
+        "evidence": [
+          {
+            "tool": "search_jeonse_deals",
+            "summary": "INVALID_KEY"
+          },
+          {
+            "tool": "get_jeonse_loan_products",
+            "summary": "INVALID_KEY"
+          },
+          {
+            "tool": "get_base_rate",
+            "summary": "INVALID_KEY"
+          }
+        ],
+        "data_notes": [],
+        "clarify": [],
+        "clarify_questions": [],
+        "stop_reason": "TOOL_UNAVAILABLE",
+        "error_notice": "외부 데이터 API 키가 설정되지 않았거나 올바르지 않아 조회하지 못했습니다. README의 키 설정 절차를 확인해 주세요.",
+        "tool_errors": [
+          {
+            "tool": "search_jeonse_deals",
+            "code": "INVALID_KEY"
+          },
+          {
+            "tool": "get_jeonse_loan_products",
+            "code": "INVALID_KEY"
+          },
+          {
+            "tool": "get_base_rate",
+            "code": "INVALID_KEY"
+          }
+        ],
+        "disclaimer": "이 결과는 공개된 실거래·금융상품 공시 정보로 계산한 참고 자료입니다. 실제 대출 가능 여부와 금리·한도는 금융회사 심사에 따라 달라지며, 금융 전문가의 상담을 대신하지 않습니다.",
+        "conditions": {
+          "gu": "마포구",
+          "area_min_m2": 84.0,
+          "apt_nm": null,
+          "repay_type": null,
+          "deposit_max_won": 200000000,
+          "own_funds_won": 50000000,
+          "monthly_cap_won": 500000
+        },
+        "steps": [
+          {
+            "seq": 1,
+            "type": "step_start",
+            "step": "analyze",
+            "tool": null,
+            "ok": null,
+            "error_code": null,
+            "elapsed_ms": null,
+            "round": 0
+          },
+          {
+            "seq": 2,
+            "type": "decision",
+            "step": "analyze",
+            "tool": null,
+            "ok": null,
+            "error_code": null,
+            "elapsed_ms": null,
+            "round": 0
+          },
+          {
+            "seq": 3,
+            "type": "step_end",
+            "step": "analyze",
+            "tool": null,
+            "ok": null,
+            "error_code": null,
+            "elapsed_ms": null,
+            "round": 0
+          },
+          {
+            "seq": 4,
+            "type": "step_start",
+            "step": "plan",
+            "tool": null,
+            "ok": null,
+            "error_code": null,
+            "elapsed_ms": null,
+            "round": 0
+          },
+          {
+            "seq": 5,
+            "type": "step_end",
+            "step": "plan",
+            "tool": null,
+            "ok": null,
+            "error_code": null,
+            "elapsed_ms": null,
+            "round": 0
+          },
+          {
+            "seq": 6,
+            "type": "step_start",
+            "step": "execute",
+            "tool": null,
+            "ok": null,
+            "error_code": null,
+            "elapsed_ms": null,
+            "round": 0
+          },
+          {
+            "seq": 7,
+            "type": "tool_call",
+            "step": "execute",
+            "tool": "search_jeonse_deals",
+            "ok": null,
+            "error_code": null,
+            "elapsed_ms": null,
+            "round": 0
+          },
+          {
+            "seq": 8,
+            "type": "tool_result",
+            "step": "execute",
+            "tool": "search_jeonse_deals",
+            "ok": false,
+            "error_code": "INVALID_KEY",
+            "elapsed_ms": 180.2,
+            "round": 0
+          },
+          {
+            "seq": 9,
+            "type": "tool_call",
+            "step": "execute",
+            "tool": "get_jeonse_loan_products",
+            "ok": null,
+            "error_code": null,
+            "elapsed_ms": null,
+            "round": 0
+          },
+          {
+            "seq": 10,
+            "type": "tool_result",
+            "step": "execute",
+            "tool": "get_jeonse_loan_products",
+            "ok": false,
+            "error_code": "INVALID_KEY",
+            "elapsed_ms": 0.0,
+            "round": 0
+          },
+          {
+            "seq": 11,
+            "type": "tool_call",
+            "step": "execute",
+            "tool": "get_base_rate",
+            "ok": null,
+            "error_code": null,
+            "elapsed_ms": null,
+            "round": 0
+          },
+          {
+            "seq": 12,
+            "type": "tool_result",
+            "step": "execute",
+            "tool": "get_base_rate",
+            "ok": false,
+            "error_code": "INVALID_KEY",
+            "elapsed_ms": 0.0,
+            "round": 0
+          },
+          {
+            "seq": 13,
+            "type": "decision",
+            "step": "execute",
+            "tool": null,
+            "ok": null,
+            "error_code": null,
+            "elapsed_ms": null,
+            "round": 0
+          },
+          {
+            "seq": 14,
+            "type": "step_end",
+            "step": "execute",
+            "tool": null,
+            "ok": null,
+            "error_code": null,
+            "elapsed_ms": null,
+            "round": 0
+          },
+          {
+            "seq": 15,
+            "type": "step_start",
+            "step": "respond",
+            "tool": null,
+            "ok": null,
+            "error_code": null,
+            "elapsed_ms": null,
+            "round": 0
+          },
+          {
+            "seq": 16,
+            "type": "step_end",
+            "step": "respond",
+            "tool": null,
+            "ok": null,
+            "error_code": null,
+            "elapsed_ms": null,
+            "round": 0
+          }
+        ],
+        "replans": 0,
+        "intent": "plan",
+        "error": null,
+        "sources": []
+      },
+      "logs": [
+        {
+          "seq": 1,
+          "ts": "2026-11-19T12:06:24",
+          "type": "step_start",
+          "step": "analyze",
+          "payload": {}
+        },
+        {
+          "seq": 2,
+          "ts": "2026-11-19T12:06:27",
+          "type": "decision",
+          "step": "analyze",
+          "payload": {
+            "what": "intent",
+            "choice": "plan",
+            "reason": "마포구에서 전세 보증금 2억 원 이하, 84㎡ 이상을 찾으며 자기자금 5천만 원, 월 이자 50만 원 이하로 계획을 요청했습니다.",
+            "by": "llm"
+          }
+        },
+        {
+          "seq": 3,
+          "ts": "2026-11-19T12:06:27",
+          "type": "step_end",
+          "step": "analyze",
+          "payload": {
+            "intent": "plan",
+            "reason": "마포구에서 전세 보증금 2억 원 이하, 84㎡ 이상을 찾으며 자기자금 5천만 원, 월 이자 50만 원 이하로 계획을 요청했습니다.",
+            "conditions": {
+              "gu": "마포구",
+              "area_min_m2": 84.0,
+              "apt_nm": null,
+              "repay_type": null,
+              "deposit_max_won": 200000000,
+              "own_funds_won": 50000000,
+              "monthly_cap_won": 500000
+            },
+            "missing": []
+          }
+        },
+        {
+          "seq": 4,
+          "ts": "2026-11-19T12:06:27",
+          "type": "step_start",
+          "step": "plan",
+          "payload": {}
+        },
+        {
+          "seq": 5,
+          "ts": "2026-11-19T12:06:27",
+          "type": "step_end",
+          "step": "plan",
+          "payload": {
+            "round": 0,
+            "steps": [
+              {
+                "tool": "search_jeonse_deals",
+                "args": {
+                  "gu": "마포구",
+                  "months": 3,
+                  "deposit_max_won": 200000000,
+                  "area_min": 84.0
+                },
+                "fixed": [
+                  "gu",
+                  "deposit_max_won",
+                  "area_min"
+                ]
+              },
+              {
+                "tool": "get_jeonse_loan_products",
+                "args": {
+                  "fin_group": "bank"
+                },
+                "fixed": []
+              },
+              {
+                "tool": "get_base_rate",
+                "args": {},
+                "fixed": []
+              }
+            ]
+          }
+        },
+        {
+          "seq": 6,
+          "ts": "2026-11-19T12:06:27",
+          "type": "step_start",
+          "step": "execute",
+          "payload": {}
+        },
+        {
+          "seq": 7,
+          "ts": "2026-11-19T12:06:27",
+          "type": "tool_call",
+          "step": "execute",
+          "payload": {
+            "tool": "search_jeonse_deals",
+            "args": {
+              "gu": "마포구",
+              "months": 3,
+              "deposit_max_won": 200000000,
+              "area_min": 84.0
+            },
+            "call_id": "42fd37544d65",
+            "planned": true
+          }
+        },
+        {
+          "seq": 8,
+          "ts": "2026-11-19T12:06:27",
+          "type": "tool_result",
+          "step": "execute",
+          "payload": {
+            "tool": "search_jeonse_deals",
+            "call_id": "42fd37544d65",
+            "ok": false,
+            "error_code": "INVALID_KEY",
+            "elapsed_ms": 180.2,
+            "summary": "INVALID_KEY"
+          }
+        },
+        {
+          "seq": 9,
+          "ts": "2026-11-19T12:06:27",
+          "type": "tool_call",
+          "step": "execute",
+          "payload": {
+            "tool": "get_jeonse_loan_products",
+            "args": {
+              "fin_group": "bank"
+            },
+            "call_id": "ce56bfa23d31",
+            "planned": true
+          }
+        },
+        {
+          "seq": 10,
+          "ts": "2026-11-19T12:06:27",
+          "type": "tool_result",
+          "step": "execute",
+          "payload": {
+            "tool": "get_jeonse_loan_products",
+            "call_id": "ce56bfa23d31",
+            "ok": false,
+            "error_code": "INVALID_KEY",
+            "elapsed_ms": 0.0,
+            "summary": "INVALID_KEY"
+          }
+        },
+        {
+          "seq": 11,
+          "ts": "2026-11-19T12:06:27",
+          "type": "tool_call",
+          "step": "execute",
+          "payload": {
+            "tool": "get_base_rate",
+            "args": {},
+            "call_id": "b6ecf696e598",
+            "planned": true
+          }
+        },
+        {
+          "seq": 12,
+          "ts": "2026-11-19T12:06:27",
+          "type": "tool_result",
+          "step": "execute",
+          "payload": {
+            "tool": "get_base_rate",
+            "call_id": "b6ecf696e598",
+            "ok": false,
+            "error_code": "INVALID_KEY",
+            "elapsed_ms": 0.0,
+            "summary": "INVALID_KEY"
+          }
+        },
+        {
+          "seq": 13,
+          "ts": "2026-11-19T12:06:27",
+          "type": "decision",
+          "step": "execute",
+          "payload": {
+            "what": "replan",
+            "choice": "stop",
+            "reason": "외부 데이터 조회 불가(재시도해도 같은 결과)",
+            "by": "rule"
+          }
+        },
+        {
+          "seq": 14,
+          "ts": "2026-11-19T12:06:27",
+          "type": "step_end",
+          "step": "execute",
+          "payload": {
+            "round": 0,
+            "calls": 3,
+            "reused": 0,
+            "errors": [
+              {
+                "tool": "search_jeonse_deals",
+                "code": "INVALID_KEY"
+              },
+              {
+                "tool": "get_jeonse_loan_products",
+                "code": "INVALID_KEY"
+              },
+              {
+                "tool": "get_base_rate",
+                "code": "INVALID_KEY"
+              }
+            ]
+          }
+        },
+        {
+          "seq": 15,
+          "ts": "2026-11-19T12:06:27",
+          "type": "step_start",
+          "step": "respond",
+          "payload": {}
+        },
+        {
+          "seq": 16,
+          "ts": "2026-11-19T12:06:27",
+          "type": "step_end",
+          "step": "respond",
+          "payload": {
+            "stop_reason": "TOOL_UNAVAILABLE",
+            "recommendations": 0
+          }
+        }
+      ],
+      "verdict": {
+        "session_id": "live-2",
+        "verdict": "normal",
+        "warnings": [],
+        "diagnosis": null,
+        "created_at": "2026-11-19T03:06:27.224524+00:00"
+      }
+    },
+    {
+      "case": 3,
+      "request": "강남구 전세 2억 이하 84㎡ 이상, 자기자금 1천, 월 이자 30만 원 이하",
+      "elapsed_ms": 3403,
+      "status": 200,
+      "answer": {
+        "session_id": "live-3",
+        "text": "전세 실거래·전세자금대출 상품 정보를 가져오지 못해 계획을 세우지 못했습니다. 외부 데이터 API 키가 설정되지 않았거나 올바르지 않아 조회하지 못했습니다. README의 키 설정 절차를 확인해 주세요.",
+        "recommendations": [],
+        "excluded": [],
+        "criteria": {},
+        "base_rate": null,
+        "evidence": [
+          {
+            "tool": "search_jeonse_deals",
+            "summary": "INVALID_KEY"
+          },
+          {
+            "tool": "get_jeonse_loan_products",
+            "summary": "INVALID_KEY"
+          },
+          {
+            "tool": "get_base_rate",
+            "summary": "INVALID_KEY"
+          }
+        ],
+        "data_notes": [],
+        "clarify": [],
+        "clarify_questions": [],
+        "stop_reason": "TOOL_UNAVAILABLE",
+        "error_notice": "외부 데이터 API 키가 설정되지 않았거나 올바르지 않아 조회하지 못했습니다. README의 키 설정 절차를 확인해 주세요.",
+        "tool_errors": [
+          {
+            "tool": "search_jeonse_deals",
+            "code": "INVALID_KEY"
+          },
+          {
+            "tool": "get_jeonse_loan_products",
+            "code": "INVALID_KEY"
+          },
+          {
+            "tool": "get_base_rate",
+            "code": "INVALID_KEY"
+          }
+        ],
+        "disclaimer": "이 결과는 공개된 실거래·금융상품 공시 정보로 계산한 참고 자료입니다. 실제 대출 가능 여부와 금리·한도는 금융회사 심사에 따라 달라지며, 금융 전문가의 상담을 대신하지 않습니다.",
+        "conditions": {
+          "gu": "강남구",
+          "area_min_m2": 84.0,
+          "apt_nm": null,
+          "repay_type": null,
+          "deposit_max_won": 200000000,
+          "own_funds_won": 10000000,
+          "monthly_cap_won": 300000
+        },
+        "steps": [
+          {
+            "seq": 1,
+            "type": "step_start",
+            "step": "analyze",
+            "tool": null,
+            "ok": null,
+            "error_code": null,
+            "elapsed_ms": null,
+            "round": 0
+          },
+          {
+            "seq": 2,
+            "type": "decision",
+            "step": "analyze",
+            "tool": null,
+            "ok": null,
+            "error_code": null,
+            "elapsed_ms": null,
+            "round": 0
+          },
+          {
+            "seq": 3,
+            "type": "step_end",
+            "step": "analyze",
+            "tool": null,
+            "ok": null,
+            "error_code": null,
+            "elapsed_ms": null,
+            "round": 0
+          },
+          {
+            "seq": 4,
+            "type": "step_start",
+            "step": "plan",
+            "tool": null,
+            "ok": null,
+            "error_code": null,
+            "elapsed_ms": null,
+            "round": 0
+          },
+          {
+            "seq": 5,
+            "type": "step_end",
+            "step": "plan",
+            "tool": null,
+            "ok": null,
+            "error_code": null,
+            "elapsed_ms": null,
+            "round": 0
+          },
+          {
+            "seq": 6,
+            "type": "step_start",
+            "step": "execute",
+            "tool": null,
+            "ok": null,
+            "error_code": null,
+            "elapsed_ms": null,
+            "round": 0
+          },
+          {
+            "seq": 7,
+            "type": "tool_call",
+            "step": "execute",
+            "tool": "search_jeonse_deals",
+            "ok": null,
+            "error_code": null,
+            "elapsed_ms": null,
+            "round": 0
+          },
+          {
+            "seq": 8,
+            "type": "tool_result",
+            "step": "execute",
+            "tool": "search_jeonse_deals",
+            "ok": false,
+            "error_code": "INVALID_KEY",
+            "elapsed_ms": 216.5,
+            "round": 0
+          },
+          {
+            "seq": 9,
+            "type": "tool_call",
+            "step": "execute",
+            "tool": "get_jeonse_loan_products",
+            "ok": null,
+            "error_code": null,
+            "elapsed_ms": null,
+            "round": 0
+          },
+          {
+            "seq": 10,
+            "type": "tool_result",
+            "step": "execute",
+            "tool": "get_jeonse_loan_products",
+            "ok": false,
+            "error_code": "INVALID_KEY",
+            "elapsed_ms": 0.0,
+            "round": 0
+          },
+          {
+            "seq": 11,
+            "type": "tool_call",
+            "step": "execute",
+            "tool": "get_base_rate",
+            "ok": null,
+            "error_code": null,
+            "elapsed_ms": null,
+            "round": 0
+          },
+          {
+            "seq": 12,
+            "type": "tool_result",
+            "step": "execute",
+            "tool": "get_base_rate",
+            "ok": false,
+            "error_code": "INVALID_KEY",
+            "elapsed_ms": 0.0,
+            "round": 0
+          },
+          {
+            "seq": 13,
+            "type": "decision",
+            "step": "execute",
+            "tool": null,
+            "ok": null,
+            "error_code": null,
+            "elapsed_ms": null,
+            "round": 0
+          },
+          {
+            "seq": 14,
+            "type": "step_end",
+            "step": "execute",
+            "tool": null,
+            "ok": null,
+            "error_code": null,
+            "elapsed_ms": null,
+            "round": 0
+          },
+          {
+            "seq": 15,
+            "type": "step_start",
+            "step": "respond",
+            "tool": null,
+            "ok": null,
+            "error_code": null,
+            "elapsed_ms": null,
+            "round": 0
+          },
+          {
+            "seq": 16,
+            "type": "step_end",
+            "step": "respond",
+            "tool": null,
+            "ok": null,
+            "error_code": null,
+            "elapsed_ms": null,
+            "round": 0
+          }
+        ],
+        "replans": 0,
+        "intent": "plan",
+        "error": null,
+        "sources": []
+      },
+      "logs": [
+        {
+          "seq": 1,
+          "ts": "2026-11-19T12:06:24",
+          "type": "step_start",
+          "step": "analyze",
+          "payload": {}
+        },
+        {
+          "seq": 2,
+          "ts": "2026-11-19T12:06:26",
+          "type": "decision",
+          "step": "analyze",
+          "payload": {
+            "what": "intent",
+            "choice": "plan",
+            "reason": "강남구에서 전세 대출 조건을 계획합니다.",
+            "by": "llm"
+          }
+        },
+        {
+          "seq": 3,
+          "ts": "2026-11-19T12:06:26",
+          "type": "step_end",
+          "step": "analyze",
+          "payload": {
+            "intent": "plan",
+            "reason": "강남구에서 전세 대출 조건을 계획합니다.",
+            "conditions": {
+              "gu": "강남구",
+              "area_min_m2": 84.0,
+              "apt_nm": null,
+              "repay_type": null,
+              "deposit_max_won": 200000000,
+              "own_funds_won": 10000000,
+              "monthly_cap_won": 300000
+            },
+            "missing": []
+          }
+        },
+        {
+          "seq": 4,
+          "ts": "2026-11-19T12:06:26",
+          "type": "step_start",
+          "step": "plan",
+          "payload": {}
+        },
+        {
+          "seq": 5,
+          "ts": "2026-11-19T12:06:26",
+          "type": "step_end",
+          "step": "plan",
+          "payload": {
+            "round": 0,
+            "steps": [
+              {
+                "tool": "search_jeonse_deals",
+                "args": {
+                  "gu": "강남구",
+                  "months": 3,
+                  "deposit_max_won": 200000000,
+                  "area_min": 84.0
+                },
+                "fixed": [
+                  "gu",
+                  "deposit_max_won",
+                  "area_min"
+                ]
+              },
+              {
+                "tool": "get_jeonse_loan_products",
+                "args": {
+                  "fin_group": "bank"
+                },
+                "fixed": []
+              },
+              {
+                "tool": "get_base_rate",
+                "args": {},
+                "fixed": []
+              }
+            ]
+          }
+        },
+        {
+          "seq": 6,
+          "ts": "2026-11-19T12:06:26",
+          "type": "step_start",
+          "step": "execute",
+          "payload": {}
+        },
+        {
+          "seq": 7,
+          "ts": "2026-11-19T12:06:26",
+          "type": "tool_call",
+          "step": "execute",
+          "payload": {
+            "tool": "search_jeonse_deals",
+            "args": {
+              "gu": "강남구",
+              "months": 3,
+              "deposit_max_won": 200000000,
+              "area_min": 84.0
+            },
+            "call_id": "3b1da1aa3d8a",
+            "planned": true
+          }
+        },
+        {
+          "seq": 8,
+          "ts": "2026-11-19T12:06:26",
+          "type": "tool_result",
+          "step": "execute",
+          "payload": {
+            "tool": "search_jeonse_deals",
+            "call_id": "3b1da1aa3d8a",
+            "ok": false,
+            "error_code": "INVALID_KEY",
+            "elapsed_ms": 216.5,
+            "summary": "INVALID_KEY"
+          }
+        },
+        {
+          "seq": 9,
+          "ts": "2026-11-19T12:06:26",
+          "type": "tool_call",
+          "step": "execute",
+          "payload": {
+            "tool": "get_jeonse_loan_products",
+            "args": {
+              "fin_group": "bank"
+            },
+            "call_id": "1800b0add0e8",
+            "planned": true
+          }
+        },
+        {
+          "seq": 10,
+          "ts": "2026-11-19T12:06:26",
+          "type": "tool_result",
+          "step": "execute",
+          "payload": {
+            "tool": "get_jeonse_loan_products",
+            "call_id": "1800b0add0e8",
+            "ok": false,
+            "error_code": "INVALID_KEY",
+            "elapsed_ms": 0.0,
+            "summary": "INVALID_KEY"
+          }
+        },
+        {
+          "seq": 11,
+          "ts": "2026-11-19T12:06:26",
+          "type": "tool_call",
+          "step": "execute",
+          "payload": {
+            "tool": "get_base_rate",
+            "args": {},
+            "call_id": "81c4fdd4f93f",
+            "planned": true
+          }
+        },
+        {
+          "seq": 12,
+          "ts": "2026-11-19T12:06:26",
+          "type": "tool_result",
+          "step": "execute",
+          "payload": {
+            "tool": "get_base_rate",
+            "call_id": "81c4fdd4f93f",
+            "ok": false,
+            "error_code": "INVALID_KEY",
+            "elapsed_ms": 0.0,
+            "summary": "INVALID_KEY"
+          }
+        },
+        {
+          "seq": 13,
+          "ts": "2026-11-19T12:06:26",
+          "type": "decision",
+          "step": "execute",
+          "payload": {
+            "what": "replan",
+            "choice": "stop",
+            "reason": "외부 데이터 조회 불가(재시도해도 같은 결과)",
+            "by": "rule"
+          }
+        },
+        {
+          "seq": 14,
+          "ts": "2026-11-19T12:06:26",
+          "type": "step_end",
+          "step": "execute",
+          "payload": {
+            "round": 0,
+            "calls": 3,
+            "reused": 0,
+            "errors": [
+              {
+                "tool": "search_jeonse_deals",
+                "code": "INVALID_KEY"
+              },
+              {
+                "tool": "get_jeonse_loan_products",
+                "code": "INVALID_KEY"
+              },
+              {
+                "tool": "get_base_rate",
+                "code": "INVALID_KEY"
+              }
+            ]
+          }
+        },
+        {
+          "seq": 15,
+          "ts": "2026-11-19T12:06:26",
+          "type": "step_start",
+          "step": "respond",
+          "payload": {}
+        },
+        {
+          "seq": 16,
+          "ts": "2026-11-19T12:06:26",
+          "type": "step_end",
+          "step": "respond",
+          "payload": {
+            "stop_reason": "TOOL_UNAVAILABLE",
+            "recommendations": 0
+          }
+        }
+      ],
+      "verdict": {
+        "session_id": "live-3",
+        "verdict": "normal",
+        "warnings": [],
+        "diagnosis": null,
+        "created_at": "2026-11-19T03:06:26.901671+00:00"
+      }
+    },
+    {
+      "case": 4,
+      "request": "마포구에서 전세 3억 이하, 자기자금 8천만 원, 월 이자 100만 원 이하",
+      "elapsed_ms": 2957,
+      "status": 200,
+      "answer": {
+        "session_id": "live-4",
+        "text": "전세 실거래·전세자금대출 상품 정보를 가져오지 못해 계획을 세우지 못했습니다. 외부 데이터 API 키가 설정되지 않았거나 올바르지 않아 조회하지 못했습니다. README의 키 설정 절차를 확인해 주세요.",
+        "recommendations": [],
+        "excluded": [],
+        "criteria": {},
+        "base_rate": null,
+        "evidence": [
+          {
+            "tool": "search_jeonse_deals",
+            "summary": "INVALID_KEY"
+          },
+          {
+            "tool": "get_jeonse_loan_products",
+            "summary": "INVALID_KEY"
+          },
+          {
+            "tool": "get_base_rate",
+            "summary": "INVALID_KEY"
+          }
+        ],
+        "data_notes": [],
+        "clarify": [],
+        "clarify_questions": [],
+        "stop_reason": "TOOL_UNAVAILABLE",
+        "error_notice": "외부 데이터 API 키가 설정되지 않았거나 올바르지 않아 조회하지 못했습니다. README의 키 설정 절차를 확인해 주세요.",
+        "tool_errors": [
+          {
+            "tool": "search_jeonse_deals",
+            "code": "INVALID_KEY"
+          },
+          {
+            "tool": "get_jeonse_loan_products",
+            "code": "INVALID_KEY"
+          },
+          {
+            "tool": "get_base_rate",
+            "code": "INVALID_KEY"
+          }
+        ],
+        "disclaimer": "이 결과는 공개된 실거래·금융상품 공시 정보로 계산한 참고 자료입니다. 실제 대출 가능 여부와 금리·한도는 금융회사 심사에 따라 달라지며, 금융 전문가의 상담을 대신하지 않습니다.",
+        "conditions": {
+          "gu": "마포구",
+          "area_min_m2": null,
+          "apt_nm": null,
+          "repay_type": null,
+          "deposit_max_won": 300000000,
+          "own_funds_won": 80000000,
+          "monthly_cap_won": 1000000
+        },
+        "steps": [
+          {
+            "seq": 1,
+            "type": "step_start",
+            "step": "analyze",
+            "tool": null,
+            "ok": null,
+            "error_code": null,
+            "elapsed_ms": null,
+            "round": 0
+          },
+          {
+            "seq": 2,
+            "type": "decision",
+            "step": "analyze",
+            "tool": null,
+            "ok": null,
+            "error_code": null,
+            "elapsed_ms": null,
+            "round": 0
+          },
+          {
+            "seq": 3,
+            "type": "step_end",
+            "step": "analyze",
+            "tool": null,
+            "ok": null,
+            "error_code": null,
+            "elapsed_ms": null,
+            "round": 0
+          },
+          {
+            "seq": 4,
+            "type": "step_start",
+            "step": "plan",
+            "tool": null,
+            "ok": null,
+            "error_code": null,
+            "elapsed_ms": null,
+            "round": 0
+          },
+          {
+            "seq": 5,
+            "type": "step_end",
+            "step": "plan",
+            "tool": null,
+            "ok": null,
+            "error_code": null,
+            "elapsed_ms": null,
+            "round": 0
+          },
+          {
+            "seq": 6,
+            "type": "step_start",
+            "step": "execute",
+            "tool": null,
+            "ok": null,
+            "error_code": null,
+            "elapsed_ms": null,
+            "round": 0
+          },
+          {
+            "seq": 7,
+            "type": "tool_call",
+            "step": "execute",
+            "tool": "search_jeonse_deals",
+            "ok": null,
+            "error_code": null,
+            "elapsed_ms": null,
+            "round": 0
+          },
+          {
+            "seq": 8,
+            "type": "tool_result",
+            "step": "execute",
+            "tool": "search_jeonse_deals",
+            "ok": false,
+            "error_code": "INVALID_KEY",
+            "elapsed_ms": 188.6,
+            "round": 0
+          },
+          {
+            "seq": 9,
+            "type": "tool_call",
+            "step": "execute",
+            "tool": "get_jeonse_loan_products",
+            "ok": null,
+            "error_code": null,
+            "elapsed_ms": null,
+            "round": 0
+          },
+          {
+            "seq": 10,
+            "type": "tool_result",
+            "step": "execute",
+            "tool": "get_jeonse_loan_products",
+            "ok": false,
+            "error_code": "INVALID_KEY",
+            "elapsed_ms": 0.0,
+            "round": 0
+          },
+          {
+            "seq": 11,
+            "type": "tool_call",
+            "step": "execute",
+            "tool": "get_base_rate",
+            "ok": null,
+            "error_code": null,
+            "elapsed_ms": null,
+            "round": 0
+          },
+          {
+            "seq": 12,
+            "type": "tool_result",
+            "step": "execute",
+            "tool": "get_base_rate",
+            "ok": false,
+            "error_code": "INVALID_KEY",
+            "elapsed_ms": 0.0,
+            "round": 0
+          },
+          {
+            "seq": 13,
+            "type": "decision",
+            "step": "execute",
+            "tool": null,
+            "ok": null,
+            "error_code": null,
+            "elapsed_ms": null,
+            "round": 0
+          },
+          {
+            "seq": 14,
+            "type": "step_end",
+            "step": "execute",
+            "tool": null,
+            "ok": null,
+            "error_code": null,
+            "elapsed_ms": null,
+            "round": 0
+          },
+          {
+            "seq": 15,
+            "type": "step_start",
+            "step": "respond",
+            "tool": null,
+            "ok": null,
+            "error_code": null,
+            "elapsed_ms": null,
+            "round": 0
+          },
+          {
+            "seq": 16,
+            "type": "step_end",
+            "step": "respond",
+            "tool": null,
+            "ok": null,
+            "error_code": null,
+            "elapsed_ms": null,
+            "round": 0
+          }
+        ],
+        "replans": 0,
+        "intent": "plan",
+        "error": null,
+        "sources": []
+      },
+      "logs": [
+        {
+          "seq": 1,
+          "ts": "2026-11-19T12:06:35",
+          "type": "step_start",
+          "step": "analyze",
+          "payload": {}
+        },
+        {
+          "seq": 2,
+          "ts": "2026-11-19T12:06:38",
+          "type": "decision",
+          "step": "analyze",
+          "payload": {
+            "what": "intent",
+            "choice": "plan",
+            "reason": "마포구에서 전세 보증금 3억 원 이하, 자기자금 8천만 원, 월 이자 100만 원 이하 조건으로 전세자금 대출 계획을 요청했습니다.",
+            "by": "llm"
+          }
+        },
+        {
+          "seq": 3,
+          "ts": "2026-11-19T12:06:38",
+          "type": "step_end",
+          "step": "analyze",
+          "payload": {
+            "intent": "plan",
+            "reason": "마포구에서 전세 보증금 3억 원 이하, 자기자금 8천만 원, 월 이자 100만 원 이하 조건으로 전세자금 대출 계획을 요청했습니다.",
+            "conditions": {
+              "gu": "마포구",
+              "area_min_m2": null,
+              "apt_nm": null,
+              "repay_type": null,
+              "deposit_max_won": 300000000,
+              "own_funds_won": 80000000,
+              "monthly_cap_won": 1000000
+            },
+            "missing": []
+          }
+        },
+        {
+          "seq": 4,
+          "ts": "2026-11-19T12:06:38",
+          "type": "step_start",
+          "step": "plan",
+          "payload": {}
+        },
+        {
+          "seq": 5,
+          "ts": "2026-11-19T12:06:38",
+          "type": "step_end",
+          "step": "plan",
+          "payload": {
+            "round": 0,
+            "steps": [
+              {
+                "tool": "search_jeonse_deals",
+                "args": {
+                  "gu": "마포구",
+                  "months": 3,
+                  "deposit_max_won": 300000000
+                },
+                "fixed": [
+                  "gu",
+                  "deposit_max_won"
+                ]
+              },
+              {
+                "tool": "get_jeonse_loan_products",
+                "args": {
+                  "fin_group": "bank"
+                },
+                "fixed": []
+              },
+              {
+                "tool": "get_base_rate",
+                "args": {},
+                "fixed": []
+              }
+            ]
+          }
+        },
+        {
+          "seq": 6,
+          "ts": "2026-11-19T12:06:38",
+          "type": "step_start",
+          "step": "execute",
+          "payload": {}
+        },
+        {
+          "seq": 7,
+          "ts": "2026-11-19T12:06:38",
+          "type": "tool_call",
+          "step": "execute",
+          "payload": {
+            "tool": "search_jeonse_deals",
+            "args": {
+              "gu": "마포구",
+              "months": 3,
+              "deposit_max_won": 300000000
+            },
+            "call_id": "7f395af79d52",
+            "planned": true
+          }
+        },
+        {
+          "seq": 8,
+          "ts": "2026-11-19T12:06:38",
+          "type": "tool_result",
+          "step": "execute",
+          "payload": {
+            "tool": "search_jeonse_deals",
+            "call_id": "7f395af79d52",
+            "ok": false,
+            "error_code": "INVALID_KEY",
+            "elapsed_ms": 188.6,
+            "summary": "INVALID_KEY"
+          }
+        },
+        {
+          "seq": 9,
+          "ts": "2026-11-19T12:06:38",
+          "type": "tool_call",
+          "step": "execute",
+          "payload": {
+            "tool": "get_jeonse_loan_products",
+            "args": {
+              "fin_group": "bank"
+            },
+            "call_id": "35abd698d2d2",
+            "planned": true
+          }
+        },
+        {
+          "seq": 10,
+          "ts": "2026-11-19T12:06:38",
+          "type": "tool_result",
+          "step": "execute",
+          "payload": {
+            "tool": "get_jeonse_loan_products",
+            "call_id": "35abd698d2d2",
+            "ok": false,
+            "error_code": "INVALID_KEY",
+            "elapsed_ms": 0.0,
+            "summary": "INVALID_KEY"
+          }
+        },
+        {
+          "seq": 11,
+          "ts": "2026-11-19T12:06:38",
+          "type": "tool_call",
+          "step": "execute",
+          "payload": {
+            "tool": "get_base_rate",
+            "args": {},
+            "call_id": "d1d3430aad94",
+            "planned": true
+          }
+        },
+        {
+          "seq": 12,
+          "ts": "2026-11-19T12:06:38",
+          "type": "tool_result",
+          "step": "execute",
+          "payload": {
+            "tool": "get_base_rate",
+            "call_id": "d1d3430aad94",
+            "ok": false,
+            "error_code": "INVALID_KEY",
+            "elapsed_ms": 0.0,
+            "summary": "INVALID_KEY"
+          }
+        },
+        {
+          "seq": 13,
+          "ts": "2026-11-19T12:06:38",
+          "type": "decision",
+          "step": "execute",
+          "payload": {
+            "what": "replan",
+            "choice": "stop",
+            "reason": "외부 데이터 조회 불가(재시도해도 같은 결과)",
+            "by": "rule"
+          }
+        },
+        {
+          "seq": 14,
+          "ts": "2026-11-19T12:06:38",
+          "type": "step_end",
+          "step": "execute",
+          "payload": {
+            "round": 0,
+            "calls": 3,
+            "reused": 0,
+            "errors": [
+              {
+                "tool": "search_jeonse_deals",
+                "code": "INVALID_KEY"
+              },
+              {
+                "tool": "get_jeonse_loan_products",
+                "code": "INVALID_KEY"
+              },
+              {
+                "tool": "get_base_rate",
+                "code": "INVALID_KEY"
+              }
+            ]
+          }
+        },
+        {
+          "seq": 15,
+          "ts": "2026-11-19T12:06:38",
+          "type": "step_start",
+          "step": "respond",
+          "payload": {}
+        },
+        {
+          "seq": 16,
+          "ts": "2026-11-19T12:06:38",
+          "type": "step_end",
+          "step": "respond",
+          "payload": {
+            "stop_reason": "TOOL_UNAVAILABLE",
+            "recommendations": 0
+          }
+        }
+      ],
+      "verdict": {
+        "session_id": "live-4",
+        "verdict": "normal",
+        "warnings": [],
+        "diagnosis": null,
+        "created_at": "2026-11-19T03:06:38.192169+00:00"
+      }
+    },
+    {
+      "case": 5,
+      "request": "안녕, 이거 어떻게 써?",
+      "elapsed_ms": 3784,
+      "status": 200,
+      "answer": {
+        "session_id": "live-5",
+        "text": "안녕하세요! “마포구 전세 3억, 자기자금 8천, 월 이자 100만 원 이하”처럼 구·보증금 상한·자기자금·월 이자 상한을 말씀해 주세요. 최근 아파트 전세 실거래와 금융감독원 공시 대출 상품의 최고 금리를 기준으로 조건에 맞는 후보와 월 이자를 계산해 드립니다.",
+        "recommendations": [],
+        "excluded": [],
+        "criteria": {},
+        "base_rate": null,
+        "evidence": [],
+        "data_notes": [],
+        "clarify": [],
+        "clarify_questions": [],
+        "stop_reason": null,
+        "error_notice": null,
+        "tool_errors": [],
+        "disclaimer": null,
+        "conditions": {
+          "gu": null,
+          "area_min_m2": null,
+          "apt_nm": null,
+          "repay_type": null,
+          "deposit_max_won": null,
+          "own_funds_won": null,
+          "monthly_cap_won": null
+        },
+        "steps": [
+          {
+            "seq": 1,
+            "type": "step_start",
+            "step": "analyze",
+            "tool": null,
+            "ok": null,
+            "error_code": null,
+            "elapsed_ms": null,
+            "round": 0
+          },
+          {
+            "seq": 2,
+            "type": "decision",
+            "step": "analyze",
+            "tool": null,
+            "ok": null,
+            "error_code": null,
+            "elapsed_ms": null,
+            "round": 0
+          },
+          {
+            "seq": 3,
+            "type": "step_end",
+            "step": "analyze",
+            "tool": null,
+            "ok": null,
+            "error_code": null,
+            "elapsed_ms": null,
+            "round": 0
+          },
+          {
+            "seq": 4,
+            "type": "step_start",
+            "step": "respond",
+            "tool": null,
+            "ok": null,
+            "error_code": null,
+            "elapsed_ms": null,
+            "round": 0
+          },
+          {
+            "seq": 5,
+            "type": "step_end",
+            "step": "respond",
+            "tool": null,
+            "ok": null,
+            "error_code": null,
+            "elapsed_ms": null,
+            "round": 0
+          }
+        ],
+        "replans": 0,
+        "intent": "other",
+        "error": null,
+        "sources": []
+      },
+      "logs": [
+        {
+          "seq": 1,
+          "ts": "2026-11-19T12:06:26",
+          "type": "step_start",
+          "step": "analyze",
+          "payload": {}
+        },
+        {
+          "seq": 2,
+          "ts": "2026-11-19T12:06:28",
+          "type": "decision",
+          "step": "analyze",
+          "payload": {
+            "what": "intent",
+            "choice": "other",
+            "reason": "인사와 사용 방법을 물었습니다.",
+            "by": "llm"
+          }
+        },
+        {
+          "seq": 3,
+          "ts": "2026-11-19T12:06:28",
+          "type": "step_end",
+          "step": "analyze",
+          "payload": {
+            "intent": "other",
+            "reason": "인사와 사용 방법을 물었습니다.",
+            "conditions": {
+              "gu": null,
+              "area_min_m2": null,
+              "apt_nm": null,
+              "repay_type": null,
+              "deposit_max_won": null,
+              "own_funds_won": null,
+              "monthly_cap_won": null
+            },
+            "missing": []
+          }
+        },
+        {
+          "seq": 4,
+          "ts": "2026-11-19T12:06:28",
+          "type": "step_start",
+          "step": "respond",
+          "payload": {}
+        },
+        {
+          "seq": 5,
+          "ts": "2026-11-19T12:06:30",
+          "type": "step_end",
+          "step": "respond",
+          "payload": {
+            "stop_reason": null,
+            "recommendations": 0
+          }
+        }
+      ],
+      "verdict": {
+        "session_id": "live-5",
+        "verdict": "undetermined",
+        "warnings": [],
+        "diagnosis": null,
+        "created_at": "2026-11-19T03:06:28.851012+00:00"
+      }
+    },
+    {
+      "case": 6,
+      "request": "월 이자 80만 원 넘으면 안 돼, 마포구",
+      "elapsed_ms": 2300,
+      "status": 200,
+      "answer": {
+        "session_id": "live-6",
+        "text": "월 이자 상한을 계산하려면 자기자금(보유 현금)이 필요해요. 얼마나 있으신가요?",
+        "recommendations": [],
+        "excluded": [],
+        "criteria": {},
+        "base_rate": null,
+        "evidence": [],
+        "data_notes": [],
+        "clarify": [
+          "own_funds_won"
+        ],
+        "clarify_questions": [
+          "월 이자 상한을 계산하려면 자기자금(보유 현금)이 필요해요. 얼마나 있으신가요?"
+        ],
+        "stop_reason": null,
+        "error_notice": null,
+        "tool_errors": [],
+        "disclaimer": "이 결과는 공개된 실거래·금융상품 공시 정보로 계산한 참고 자료입니다. 실제 대출 가능 여부와 금리·한도는 금융회사 심사에 따라 달라지며, 금융 전문가의 상담을 대신하지 않습니다.",
+        "conditions": {
+          "gu": "마포구",
+          "area_min_m2": null,
+          "apt_nm": null,
+          "repay_type": null,
+          "deposit_max_won": null,
+          "own_funds_won": null,
+          "monthly_cap_won": 800000
+        },
+        "steps": [
+          {
+            "seq": 1,
+            "type": "step_start",
+            "step": "analyze",
+            "tool": null,
+            "ok": null,
+            "error_code": null,
+            "elapsed_ms": null,
+            "round": 0
+          },
+          {
+            "seq": 2,
+            "type": "decision",
+            "step": "analyze",
+            "tool": null,
+            "ok": null,
+            "error_code": null,
+            "elapsed_ms": null,
+            "round": 0
+          },
+          {
+            "seq": 3,
+            "type": "step_end",
+            "step": "analyze",
+            "tool": null,
+            "ok": null,
+            "error_code": null,
+            "elapsed_ms": null,
+            "round": 0
+          },
+          {
+            "seq": 4,
+            "type": "step_start",
+            "step": "respond",
+            "tool": null,
+            "ok": null,
+            "error_code": null,
+            "elapsed_ms": null,
+            "round": 0
+          },
+          {
+            "seq": 5,
+            "type": "step_end",
+            "step": "respond",
+            "tool": null,
+            "ok": null,
+            "error_code": null,
+            "elapsed_ms": null,
+            "round": 0
+          }
+        ],
+        "replans": 0,
+        "intent": "plan",
+        "error": null,
+        "sources": []
+      },
+      "logs": [
+        {
+          "seq": 1,
+          "ts": "2026-11-19T12:06:27",
+          "type": "step_start",
+          "step": "analyze",
+          "payload": {}
+        },
+        {
+          "seq": 2,
+          "ts": "2026-11-19T12:06:29",
+          "type": "decision",
+          "step": "analyze",
+          "payload": {
+            "what": "intent",
+            "choice": "plan",
+            "reason": "월 이자 상한을 80만 원으로 설정하고 마포구를 지정했습니다.",
+            "by": "llm"
+          }
+        },
+        {
+          "seq": 3,
+          "ts": "2026-11-19T12:06:29",
+          "type": "step_end",
+          "step": "analyze",
+          "payload": {
+            "intent": "plan",
+            "reason": "월 이자 상한을 80만 원으로 설정하고 마포구를 지정했습니다.",
+            "conditions": {
+              "gu": "마포구",
+              "area_min_m2": null,
+              "apt_nm": null,
+              "repay_type": null,
+              "deposit_max_won": null,
+              "own_funds_won": null,
+              "monthly_cap_won": 800000
+            },
+            "missing": [
+              "own_funds_won"
+            ]
+          }
+        },
+        {
+          "seq": 4,
+          "ts": "2026-11-19T12:06:29",
+          "type": "step_start",
+          "step": "respond",
+          "payload": {}
+        },
+        {
+          "seq": 5,
+          "ts": "2026-11-19T12:06:29",
+          "type": "step_end",
+          "step": "respond",
+          "payload": {
+            "stop_reason": null,
+            "recommendations": 0
+          }
+        }
+      ],
+      "verdict": {
+        "session_id": "live-6",
+        "verdict": "undetermined",
+        "warnings": [],
+        "diagnosis": null,
+        "created_at": "2026-11-19T03:06:29.316280+00:00"
+      }
+    },
+    {
+      "case": 7,
+      "request": "서대문구로 바꿔줘",
+      "elapsed_ms": 2349,
+      "status": 200,
+      "answer": {
+        "session_id": "live-1",
+        "text": "전세 실거래·전세자금대출 상품 정보를 가져오지 못해 계획을 세우지 못했습니다. 외부 데이터 API 키가 설정되지 않았거나 올바르지 않아 조회하지 못했습니다. README의 키 설정 절차를 확인해 주세요.",
+        "recommendations": [],
+        "excluded": [],
+        "criteria": {},
+        "base_rate": null,
+        "evidence": [
+          {
+            "tool": "search_jeonse_deals",
+            "summary": "INVALID_KEY"
+          },
+          {
+            "tool": "get_jeonse_loan_products",
+            "summary": "INVALID_KEY"
+          },
+          {
+            "tool": "get_base_rate",
+            "summary": "INVALID_KEY"
+          }
+        ],
+        "data_notes": [],
+        "clarify": [],
+        "clarify_questions": [],
+        "stop_reason": "TOOL_UNAVAILABLE",
+        "error_notice": "외부 데이터 API 키가 설정되지 않았거나 올바르지 않아 조회하지 못했습니다. README의 키 설정 절차를 확인해 주세요.",
+        "tool_errors": [
+          {
+            "tool": "search_jeonse_deals",
+            "code": "INVALID_KEY"
+          },
+          {
+            "tool": "get_jeonse_loan_products",
+            "code": "INVALID_KEY"
+          },
+          {
+            "tool": "get_base_rate",
+            "code": "INVALID_KEY"
+          }
+        ],
+        "disclaimer": "이 결과는 공개된 실거래·금융상품 공시 정보로 계산한 참고 자료입니다. 실제 대출 가능 여부와 금리·한도는 금융회사 심사에 따라 달라지며, 금융 전문가의 상담을 대신하지 않습니다.",
+        "conditions": {
+          "gu": "서대문구",
+          "area_min_m2": null,
+          "apt_nm": null,
+          "repay_type": null,
+          "deposit_max_won": 300000000,
+          "own_funds_won": 80000000,
+          "monthly_cap_won": 1000000
+        },
+        "steps": [
+          {
+            "seq": 1,
+            "type": "step_start",
+            "step": "analyze",
+            "tool": null,
+            "ok": null,
+            "error_code": null,
+            "elapsed_ms": null,
+            "round": 0
+          },
+          {
+            "seq": 2,
+            "type": "decision",
+            "step": "analyze",
+            "tool": null,
+            "ok": null,
+            "error_code": null,
+            "elapsed_ms": null,
+            "round": 0
+          },
+          {
+            "seq": 3,
+            "type": "step_end",
+            "step": "analyze",
+            "tool": null,
+            "ok": null,
+            "error_code": null,
+            "elapsed_ms": null,
+            "round": 0
+          },
+          {
+            "seq": 4,
+            "type": "step_start",
+            "step": "plan",
+            "tool": null,
+            "ok": null,
+            "error_code": null,
+            "elapsed_ms": null,
+            "round": 0
+          },
+          {
+            "seq": 5,
+            "type": "step_end",
+            "step": "plan",
+            "tool": null,
+            "ok": null,
+            "error_code": null,
+            "elapsed_ms": null,
+            "round": 0
+          },
+          {
+            "seq": 6,
+            "type": "step_start",
+            "step": "execute",
+            "tool": null,
+            "ok": null,
+            "error_code": null,
+            "elapsed_ms": null,
+            "round": 0
+          },
+          {
+            "seq": 7,
+            "type": "tool_call",
+            "step": "execute",
+            "tool": "search_jeonse_deals",
+            "ok": null,
+            "error_code": null,
+            "elapsed_ms": null,
+            "round": 0
+          },
+          {
+            "seq": 8,
+            "type": "tool_result",
+            "step": "execute",
+            "tool": "search_jeonse_deals",
+            "ok": false,
+            "error_code": "INVALID_KEY",
+            "elapsed_ms": 185.1,
+            "round": 0
+          },
+          {
+            "seq": 9,
+            "type": "tool_call",
+            "step": "execute",
+            "tool": "get_jeonse_loan_products",
+            "ok": null,
+            "error_code": null,
+            "elapsed_ms": null,
+            "round": 0
+          },
+          {
+            "seq": 10,
+            "type": "tool_result",
+            "step": "execute",
+            "tool": "get_jeonse_loan_products",
+            "ok": false,
+            "error_code": "INVALID_KEY",
+            "elapsed_ms": 0.0,
+            "round": 0
+          },
+          {
+            "seq": 11,
+            "type": "tool_call",
+            "step": "execute",
+            "tool": "get_base_rate",
+            "ok": null,
+            "error_code": null,
+            "elapsed_ms": null,
+            "round": 0
+          },
+          {
+            "seq": 12,
+            "type": "tool_result",
+            "step": "execute",
+            "tool": "get_base_rate",
+            "ok": false,
+            "error_code": "INVALID_KEY",
+            "elapsed_ms": 0.0,
+            "round": 0
+          },
+          {
+            "seq": 13,
+            "type": "decision",
+            "step": "execute",
+            "tool": null,
+            "ok": null,
+            "error_code": null,
+            "elapsed_ms": null,
+            "round": 0
+          },
+          {
+            "seq": 14,
+            "type": "step_end",
+            "step": "execute",
+            "tool": null,
+            "ok": null,
+            "error_code": null,
+            "elapsed_ms": null,
+            "round": 0
+          },
+          {
+            "seq": 15,
+            "type": "step_start",
+            "step": "respond",
+            "tool": null,
+            "ok": null,
+            "error_code": null,
+            "elapsed_ms": null,
+            "round": 0
+          },
+          {
+            "seq": 16,
+            "type": "step_end",
+            "step": "respond",
+            "tool": null,
+            "ok": null,
+            "error_code": null,
+            "elapsed_ms": null,
+            "round": 0
+          }
+        ],
+        "replans": 0,
+        "intent": "plan",
+        "error": null,
+        "sources": []
+      },
+      "logs": [
+        {
+          "seq": 1,
+          "ts": "2026-11-19T12:06:24",
+          "type": "step_start",
+          "step": "analyze",
+          "payload": {}
+        },
+        {
+          "seq": 2,
+          "ts": "2026-11-19T12:06:26",
+          "type": "decision",
+          "step": "analyze",
+          "payload": {
+            "what": "intent",
+            "choice": "plan",
+            "reason": "마포구에서 전세 3억 원 이하, 자기자금 8천만 원, 월 이자 100만 원 이하로 전세자금 대출을 계획합니다.",
+            "by": "llm"
+          }
+        },
+        {
+          "seq": 3,
+          "ts": "2026-11-19T12:06:26",
+          "type": "step_end",
+          "step": "analyze",
+          "payload": {
+            "intent": "plan",
+            "reason": "마포구에서 전세 3억 원 이하, 자기자금 8천만 원, 월 이자 100만 원 이하로 전세자금 대출을 계획합니다.",
+            "conditions": {
+              "gu": "마포구",
+              "area_min_m2": null,
+              "apt_nm": null,
+              "repay_type": null,
+              "deposit_max_won": 300000000,
+              "own_funds_won": 80000000,
+              "monthly_cap_won": 1000000
+            },
+            "missing": []
+          }
+        },
+        {
+          "seq": 4,
+          "ts": "2026-11-19T12:06:26",
+          "type": "step_start",
+          "step": "plan",
+          "payload": {}
+        },
+        {
+          "seq": 5,
+          "ts": "2026-11-19T12:06:26",
+          "type": "step_end",
+          "step": "plan",
+          "payload": {
+            "round": 0,
+            "steps": [
+              {
+                "tool": "search_jeonse_deals",
+                "args": {
+                  "gu": "마포구",
+                  "months": 3,
+                  "deposit_max_won": 300000000
+                },
+                "fixed": [
+                  "gu",
+                  "deposit_max_won"
+                ]
+              },
+              {
+                "tool": "get_jeonse_loan_products",
+                "args": {
+                  "fin_group": "bank"
+                },
+                "fixed": []
+              },
+              {
+                "tool": "get_base_rate",
+                "args": {},
+                "fixed": []
+              }
+            ]
+          }
+        },
+        {
+          "seq": 6,
+          "ts": "2026-11-19T12:06:26",
+          "type": "step_start",
+          "step": "execute",
+          "payload": {}
+        },
+        {
+          "seq": 7,
+          "ts": "2026-11-19T12:06:26",
+          "type": "tool_call",
+          "step": "execute",
+          "payload": {
+            "tool": "search_jeonse_deals",
+            "args": {
+              "gu": "마포구",
+              "months": 3,
+              "deposit_max_won": 300000000
+            },
+            "call_id": "7cca8ed68ef9",
+            "planned": true
+          }
+        },
+        {
+          "seq": 8,
+          "ts": "2026-11-19T12:06:27",
+          "type": "tool_result",
+          "step": "execute",
+          "payload": {
+            "tool": "search_jeonse_deals",
+            "call_id": "7cca8ed68ef9",
+            "ok": false,
+            "error_code": "INVALID_KEY",
+            "elapsed_ms": 220.8,
+            "summary": "INVALID_KEY"
+          }
+        },
+        {
+          "seq": 9,
+          "ts": "2026-11-19T12:06:27",
+          "type": "tool_call",
+          "step": "execute",
+          "payload": {
+            "tool": "get_jeonse_loan_products",
+            "args": {
+              "fin_group": "bank"
+            },
+            "call_id": "084e6c0f0f70",
+            "planned": true
+          }
+        },
+        {
+          "seq": 10,
+          "ts": "2026-11-19T12:06:27",
+          "type": "tool_result",
+          "step": "execute",
+          "payload": {
+            "tool": "get_jeonse_loan_products",
+            "call_id": "084e6c0f0f70",
+            "ok": false,
+            "error_code": "INVALID_KEY",
+            "elapsed_ms": 0.0,
+            "summary": "INVALID_KEY"
+          }
+        },
+        {
+          "seq": 11,
+          "ts": "2026-11-19T12:06:27",
+          "type": "tool_call",
+          "step": "execute",
+          "payload": {
+            "tool": "get_base_rate",
+            "args": {},
+            "call_id": "3ec731cc9756",
+            "planned": true
+          }
+        },
+        {
+          "seq": 12,
+          "ts": "2026-11-19T12:06:27",
+          "type": "tool_result",
+          "step": "execute",
+          "payload": {
+            "tool": "get_base_rate",
+            "call_id": "3ec731cc9756",
+            "ok": false,
+            "error_code": "INVALID_KEY",
+            "elapsed_ms": 0.0,
+            "summary": "INVALID_KEY"
+          }
+        },
+        {
+          "seq": 13,
+          "ts": "2026-11-19T12:06:27",
+          "type": "decision",
+          "step": "execute",
+          "payload": {
+            "what": "replan",
+            "choice": "stop",
+            "reason": "외부 데이터 조회 불가(재시도해도 같은 결과)",
+            "by": "rule"
+          }
+        },
+        {
+          "seq": 14,
+          "ts": "2026-11-19T12:06:27",
+          "type": "step_end",
+          "step": "execute",
+          "payload": {
+            "round": 0,
+            "calls": 3,
+            "reused": 0,
+            "errors": [
+              {
+                "tool": "search_jeonse_deals",
+                "code": "INVALID_KEY"
+              },
+              {
+                "tool": "get_jeonse_loan_products",
+                "code": "INVALID_KEY"
+              },
+              {
+                "tool": "get_base_rate",
+                "code": "INVALID_KEY"
+              }
+            ]
+          }
+        },
+        {
+          "seq": 15,
+          "ts": "2026-11-19T12:06:27",
+          "type": "step_start",
+          "step": "respond",
+          "payload": {}
+        },
+        {
+          "seq": 16,
+          "ts": "2026-11-19T12:06:27",
+          "type": "step_end",
+          "step": "respond",
+          "payload": {
+            "stop_reason": "TOOL_UNAVAILABLE",
+            "recommendations": 0
+          }
+        },
+        {
+          "seq": 17,
+          "ts": "2026-11-19T12:06:32",
+          "type": "step_start",
+          "step": "analyze",
+          "payload": {}
+        },
+        {
+          "seq": 18,
+          "ts": "2026-11-19T12:06:35",
+          "type": "decision",
+          "step": "analyze",
+          "payload": {
+            "what": "intent",
+            "choice": "plan",
+            "reason": "기존 지역 조건을 마포구에서 서대문구로 변경 요청",
+            "by": "llm"
+          }
+        },
+        {
+          "seq": 19,
+          "ts": "2026-11-19T12:06:35",
+          "type": "step_end",
+          "step": "analyze",
+          "payload": {
+            "intent": "plan",
+            "reason": "기존 지역 조건을 마포구에서 서대문구로 변경 요청",
+            "conditions": {
+              "gu": "서대문구",
+              "area_min_m2": null,
+              "apt_nm": null,
+              "repay_type": null,
+              "deposit_max_won": 300000000,
+              "own_funds_won": 80000000,
+              "monthly_cap_won": 1000000
+            },
+            "missing": []
+          }
+        },
+        {
+          "seq": 20,
+          "ts": "2026-11-19T12:06:35",
+          "type": "step_start",
+          "step": "plan",
+          "payload": {}
+        },
+        {
+          "seq": 21,
+          "ts": "2026-11-19T12:06:35",
+          "type": "step_end",
+          "step": "plan",
+          "payload": {
+            "round": 0,
+            "steps": [
+              {
+                "tool": "search_jeonse_deals",
+                "args": {
+                  "gu": "서대문구",
+                  "months": 3,
+                  "deposit_max_won": 300000000
+                },
+                "fixed": [
+                  "gu",
+                  "deposit_max_won"
+                ]
+              },
+              {
+                "tool": "get_jeonse_loan_products",
+                "args": {
+                  "fin_group": "bank"
+                },
+                "fixed": []
+              },
+              {
+                "tool": "get_base_rate",
+                "args": {},
+                "fixed": []
+              }
+            ]
+          }
+        },
+        {
+          "seq": 22,
+          "ts": "2026-11-19T12:06:35",
+          "type": "step_start",
+          "step": "execute",
+          "payload": {}
+        },
+        {
+          "seq": 23,
+          "ts": "2026-11-19T12:06:35",
+          "type": "tool_call",
+          "step": "execute",
+          "payload": {
+            "tool": "search_jeonse_deals",
+            "args": {
+              "gu": "서대문구",
+              "months": 3,
+              "deposit_max_won": 300000000
+            },
+            "call_id": "ae60b35cc8f4",
+            "planned": true
+          }
+        },
+        {
+          "seq": 24,
+          "ts": "2026-11-19T12:06:35",
+          "type": "tool_result",
+          "step": "execute",
+          "payload": {
+            "tool": "search_jeonse_deals",
+            "call_id": "ae60b35cc8f4",
+            "ok": false,
+            "error_code": "INVALID_KEY",
+            "elapsed_ms": 185.1,
+            "summary": "INVALID_KEY"
+          }
+        },
+        {
+          "seq": 25,
+          "ts": "2026-11-19T12:06:35",
+          "type": "tool_call",
+          "step": "execute",
+          "payload": {
+            "tool": "get_jeonse_loan_products",
+            "args": {
+              "fin_group": "bank"
+            },
+            "call_id": "7dbdf1375ac8",
+            "planned": true
+          }
+        },
+        {
+          "seq": 26,
+          "ts": "2026-11-19T12:06:35",
+          "type": "tool_result",
+          "step": "execute",
+          "payload": {
+            "tool": "get_jeonse_loan_products",
+            "call_id": "7dbdf1375ac8",
+            "ok": false,
+            "error_code": "INVALID_KEY",
+            "elapsed_ms": 0.0,
+            "summary": "INVALID_KEY"
+          }
+        },
+        {
+          "seq": 27,
+          "ts": "2026-11-19T12:06:35",
+          "type": "tool_call",
+          "step": "execute",
+          "payload": {
+            "tool": "get_base_rate",
+            "args": {},
+            "call_id": "c1320ef569f3",
+            "planned": true
+          }
+        },
+        {
+          "seq": 28,
+          "ts": "2026-11-19T12:06:35",
+          "type": "tool_result",
+          "step": "execute",
+          "payload": {
+            "tool": "get_base_rate",
+            "call_id": "c1320ef569f3",
+            "ok": false,
+            "error_code": "INVALID_KEY",
+            "elapsed_ms": 0.0,
+            "summary": "INVALID_KEY"
+          }
+        },
+        {
+          "seq": 29,
+          "ts": "2026-11-19T12:06:35",
+          "type": "decision",
+          "step": "execute",
+          "payload": {
+            "what": "replan",
+            "choice": "stop",
+            "reason": "외부 데이터 조회 불가(재시도해도 같은 결과)",
+            "by": "rule"
+          }
+        },
+        {
+          "seq": 30,
+          "ts": "2026-11-19T12:06:35",
+          "type": "step_end",
+          "step": "execute",
+          "payload": {
+            "round": 0,
+            "calls": 3,
+            "reused": 0,
+            "errors": [
+              {
+                "tool": "search_jeonse_deals",
+                "code": "INVALID_KEY"
+              },
+              {
+                "tool": "get_jeonse_loan_products",
+                "code": "INVALID_KEY"
+              },
+              {
+                "tool": "get_base_rate",
+                "code": "INVALID_KEY"
+              }
+            ]
+          }
+        },
+        {
+          "seq": 31,
+          "ts": "2026-11-19T12:06:35",
+          "type": "step_start",
+          "step": "respond",
+          "payload": {}
+        },
+        {
+          "seq": 32,
+          "ts": "2026-11-19T12:06:35",
+          "type": "step_end",
+          "step": "respond",
+          "payload": {
+            "stop_reason": "TOOL_UNAVAILABLE",
+            "recommendations": 0
+          }
+        }
+      ],
+      "verdict": {
+        "session_id": "live-1",
+        "verdict": "normal",
+        "warnings": [],
+        "diagnosis": null,
+        "created_at": "2026-11-19T03:06:35.231052+00:00"
+      }
+    },
+    {
+      "case": 8,
+      "request": "전세대출 중도상환수수료 규정 알려줘",
+      "elapsed_ms": 5650,
+      "status": 200,
+      "answer": {
+        "session_id": "live-8",
+        "text": "제공된 문서에서 확인되지 않습니다.\n문서 본문 색인이 없어 항목 메타데이터(목적·조문 제목)만 근거로 사용했습니다.\nⓘ 답변에 인용된 근거가 없습니다.",
+        "recommendations": [],
+        "excluded": [],
+        "criteria": {},
+        "base_rate": null,
+        "evidence": [
+          {
+            "tool": "search_regulations",
+            "summary": "근거 3건 (meta_only)"
+          }
+        ],
+        "data_notes": [],
+        "clarify": [],
+        "clarify_questions": [],
+        "stop_reason": null,
+        "error_notice": null,
+        "tool_errors": [],
+        "disclaimer": "이 결과는 공개된 실거래·금융상품 공시 정보로 계산한 참고 자료입니다. 실제 대출 가능 여부와 금리·한도는 금융회사 심사에 따라 달라지며, 금융 전문가의 상담을 대신하지 않습니다.",
+        "conditions": {
+          "gu": null,
+          "area_min_m2": null,
+          "apt_nm": null,
+          "repay_type": null,
+          "deposit_max_won": null,
+          "own_funds_won": null,
+          "monthly_cap_won": null
+        },
+        "steps": [
+          {
+            "seq": 1,
+            "type": "step_start",
+            "step": "analyze",
+            "tool": null,
+            "ok": null,
+            "error_code": null,
+            "elapsed_ms": null,
+            "round": 0
+          },
+          {
+            "seq": 2,
+            "type": "decision",
+            "step": "analyze",
+            "tool": null,
+            "ok": null,
+            "error_code": null,
+            "elapsed_ms": null,
+            "round": 0
+          },
+          {
+            "seq": 3,
+            "type": "step_end",
+            "step": "analyze",
+            "tool": null,
+            "ok": null,
+            "error_code": null,
+            "elapsed_ms": null,
+            "round": 0
+          },
+          {
+            "seq": 4,
+            "type": "step_start",
+            "step": "rag",
+            "tool": null,
+            "ok": null,
+            "error_code": null,
+            "elapsed_ms": null,
+            "round": 0
+          },
+          {
+            "seq": 5,
+            "type": "tool_call",
+            "step": "rag",
+            "tool": "search_regulations",
+            "ok": null,
+            "error_code": null,
+            "elapsed_ms": null,
+            "round": 0
+          },
+          {
+            "seq": 6,
+            "type": "tool_result",
+            "step": "rag",
+            "tool": "search_regulations",
+            "ok": true,
+            "error_code": null,
+            "elapsed_ms": 867.7,
+            "round": 0
+          },
+          {
+            "seq": 7,
+            "type": "step_end",
+            "step": "rag",
+            "tool": null,
+            "ok": null,
+            "error_code": null,
+            "elapsed_ms": null,
+            "round": 0
+          },
+          {
+            "seq": 8,
+            "type": "step_start",
+            "step": "respond",
+            "tool": null,
+            "ok": null,
+            "error_code": null,
+            "elapsed_ms": null,
+            "round": 0
+          },
+          {
+            "seq": 9,
+            "type": "step_end",
+            "step": "respond",
+            "tool": null,
+            "ok": null,
+            "error_code": null,
+            "elapsed_ms": null,
+            "round": 0
+          }
+        ],
+        "replans": 0,
+        "intent": "regulation",
+        "error": null,
+        "sources": []
+      },
+      "logs": [
+        {
+          "seq": 1,
+          "ts": "2026-11-19T12:06:27",
+          "type": "step_start",
+          "step": "analyze",
+          "payload": {}
+        },
+        {
+          "seq": 2,
+          "ts": "2026-11-19T12:06:29",
+          "type": "decision",
+          "step": "analyze",
+          "payload": {
+            "what": "intent",
+            "choice": "regulation",
+            "reason": "전세대출 중도상환수수료 규정에 대한 질문입니다.",
+            "by": "llm"
+          }
+        },
+        {
+          "seq": 3,
+          "ts": "2026-11-19T12:06:29",
+          "type": "step_end",
+          "step": "analyze",
+          "payload": {
+            "intent": "regulation",
+            "reason": "전세대출 중도상환수수료 규정에 대한 질문입니다.",
+            "conditions": {
+              "gu": null,
+              "area_min_m2": null,
+              "apt_nm": null,
+              "repay_type": null,
+              "deposit_max_won": null,
+              "own_funds_won": null,
+              "monthly_cap_won": null
+            },
+            "missing": []
+          }
+        },
+        {
+          "seq": 4,
+          "ts": "2026-11-19T12:06:29",
+          "type": "step_start",
+          "step": "rag",
+          "payload": {}
+        },
+        {
+          "seq": 5,
+          "ts": "2026-11-19T12:06:29",
+          "type": "tool_call",
+          "step": "rag",
+          "payload": {
+            "tool": "search_regulations",
+            "args": {
+              "question": "전세대출 중도상환수수료 규정은 어떻게 되나요?"
+            },
+            "call_id": "50c9e9013145",
+            "planned": true
+          }
+        },
+        {
+          "seq": 6,
+          "ts": "2026-11-19T12:06:30",
+          "type": "tool_result",
+          "step": "rag",
+          "payload": {
+            "tool": "search_regulations",
+            "call_id": "50c9e9013145",
+            "ok": true,
+            "error_code": null,
+            "elapsed_ms": 867.7,
+            "summary": "근거 3건 (meta_only)"
+          }
+        },
+        {
+          "seq": 7,
+          "ts": "2026-11-19T12:06:32",
+          "type": "step_end",
+          "step": "rag",
+          "payload": {
+            "available": true,
+            "coverage": "meta_only",
+            "cited_sources": 0
+          }
+        },
+        {
+          "seq": 8,
+          "ts": "2026-11-19T12:06:32",
+          "type": "step_start",
+          "step": "respond",
+          "payload": {}
+        },
+        {
+          "seq": 9,
+          "ts": "2026-11-19T12:06:32",
+          "type": "step_end",
+          "step": "respond",
+          "payload": {
+            "stop_reason": null,
+            "recommendations": 0
+          }
+        }
+      ],
+      "verdict": {
+        "session_id": "live-8",
+        "verdict": "undetermined",
+        "warnings": [],
+        "diagnosis": null,
+        "created_at": "2026-11-19T03:06:32.870382+00:00"
+      }
+    }
+  ]
+}
