@@ -8,11 +8,12 @@ from contextlib import asynccontextmanager
 from pathlib import Path
 
 from fastapi import FastAPI, Request
+from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
 from app.api import chat, health, logs, plans
-from app.api.deps import GraphProvider, default_graph_factory
+from app.api.deps import GraphProvider, SessionLocks, default_graph_factory
 from app.config import Settings, get_settings
 from app.events import EventBus
 from app.logging_agent.agent import LoggingAgent
@@ -47,6 +48,7 @@ def create_app(*, settings: Settings | None = None, db_path: str | None = None, 
         state.bus = bus
         state.plan_repo = PlanRepo(conn)
         state.log_repo = LogRepo(conn)
+        state.session_locks = SessionLocks()
         state.graph_provider = GraphProvider(graph_factory or default_graph_factory, bus,
                                              lambda: settings or get_settings())
         try:
@@ -62,6 +64,14 @@ def create_app(*, settings: Settings | None = None, db_path: str | None = None, 
         allow_methods=["GET", "POST", "PUT", "DELETE", "OPTIONS"],
         allow_headers=["Content-Type"],
     )
+
+    @app.exception_handler(RequestValidationError)
+    async def invalid_request(request: Request, exc: RequestValidationError) -> JSONResponse:
+        # 기본 응답은 입력값(input)을 되돌려 주는데, inf/nan 같은 값은 JSON 으로 직렬화하지 못해 500 이 된다.
+        # 어디가(loc) 왜(msg) 틀렸는지만 돌려준다.
+        detail = [{"loc": list(err.get("loc", ())), "msg": err.get("msg", ""), "type": err.get("type", "")}
+                  for err in exc.errors()]
+        return JSONResponse({"detail": detail}, status_code=422)
 
     @app.exception_handler(Exception)
     async def unhandled(request: Request, exc: Exception) -> JSONResponse:

@@ -6,7 +6,7 @@ from fastapi import APIRouter, Depends
 
 from app.agent.graph import run_turn
 from app.agent.llm import LLMKeyMissing
-from app.api.deps import GraphProvider, get_bus, get_graph_provider
+from app.api.deps import GraphProvider, SessionLocks, get_bus, get_graph_provider, get_session_locks
 from app.events import Event, EventBus
 from app.schemas import ChatRequest, ChatResponse, ErrorView, StepView
 
@@ -50,9 +50,19 @@ def build_steps(events: list[Event]) -> list[StepView]:
 
 @router.post("/chat", response_model=ChatResponse, summary="전세 플래너와 대화")
 def chat(body: ChatRequest, bus: EventBus = Depends(get_bus),
-         provider: GraphProvider = Depends(get_graph_provider)) -> ChatResponse:
-    """동기 엔드포인트라 스레드풀에서 돈다. 다른 세션의 이벤트는 session_id 로 걸러 낸다."""
+         provider: GraphProvider = Depends(get_graph_provider),
+         locks: SessionLocks = Depends(get_session_locks)) -> ChatResponse:
+    """동기 엔드포인트라 스레드풀에서 돈다. 다른 세션의 이벤트는 session_id 로 걸러 낸다.
+
+    같은 세션의 턴은 한 번에 하나만 돈다(같은 thread_id 체크포인트를 동시에 읽고 쓰면 한 턴의 기억이 사라지고
+    steps·로그 순번이 섞인다). 다른 세션끼리는 서로 기다리지 않는다.
+    """
     session_id = body.session_id or uuid.uuid4().hex
+    with locks.hold(session_id):
+        return _run_chat(session_id, body.message, bus, provider)
+
+
+def _run_chat(session_id: str, message: str, bus: EventBus, provider: GraphProvider) -> ChatResponse:
     events: list[Event] = []
 
     def collect(event: Event) -> None:
@@ -62,7 +72,7 @@ def chat(body: ChatRequest, bus: EventBus = Depends(get_bus),
     unsubscribe = bus.subscribe(collect)
     response = ChatResponse(session_id=session_id)
     try:
-        result = run_turn(provider.get(), session_id, body.message)
+        result = run_turn(provider.get(), session_id, message)
         response = ChatResponse(session_id=session_id, **{k: result[k] for k in _ANSWER_KEYS if k in result})
     except LLMKeyMissing:
         response.error = KEY_MISSING

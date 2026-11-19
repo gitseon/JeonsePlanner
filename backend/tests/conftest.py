@@ -191,8 +191,15 @@ def make_client():
 
 @pytest.fixture
 def client(make_client):
-    """그래프 없이(채팅 안 씀) 메모리 DB 로 뜬 앱."""
-    return make_client()
+    """메모리 DB 로 뜬 앱. 그래프 공장이 항상 LLMKeyMissing 을 던져서, 환경에 진짜 키가 있어도 채팅이 LLM·네트워크에 닿지 못한다.
+
+    채팅 동작을 시험하려면 make_client(graph_factory=...) 에 자기 공장을 넘긴다."""
+    from app.agent.llm import LLMKeyMissing
+
+    def no_llm(bus, settings):
+        raise LLMKeyMissing("tests: real LLM is disabled")
+
+    return make_client(graph_factory=no_llm)
 
 
 @pytest.fixture

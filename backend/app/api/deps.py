@@ -1,6 +1,7 @@
 """라우터가 쓰는 의존성. 모두 `request.app.state`(lifespan 이 채운다)에서 꺼내므로 테스트가 앱 단위로 갈아 끼울 수 있다."""
 import threading
 from collections.abc import Callable
+from contextlib import contextmanager
 
 from fastapi import Request
 
@@ -30,6 +31,43 @@ class GraphProvider:
             return self._graph
 
 
+class SessionLocks:
+    """세션 id 마다 잠금 하나. 잡고 있거나 기다리는 요청이 없으면 항목을 지워서 무한히 늘지 않는다.
+
+    다른 세션의 잠금과는 무관하다(전역·구간 잠금 없음) — `_guard` 는 장부를 고치는 순간에만 잠깐 쥔다.
+    """
+
+    def __init__(self):
+        self._guard = threading.Lock()
+        self._entries: dict[str, list] = {}   # session_id -> [잠금, 잡았거나 기다리는 요청 수]
+
+    @contextmanager
+    def hold(self, session_id: str):
+        with self._guard:
+            entry = self._entries.get(session_id)
+            if entry is None:
+                entry = self._entries[session_id] = [threading.Lock(), 0]
+            entry[1] += 1
+        try:
+            with entry[0]:
+                yield
+        finally:
+            with self._guard:
+                entry[1] -= 1
+                if entry[1] == 0:
+                    del self._entries[session_id]
+
+    def pending(self, session_id: str) -> int:
+        """이 세션의 잠금을 잡았거나 기다리는 요청 수."""
+        with self._guard:
+            entry = self._entries.get(session_id)
+            return entry[1] if entry else 0
+
+    def __len__(self) -> int:
+        with self._guard:
+            return len(self._entries)
+
+
 def default_graph_factory(bus: EventBus, settings: Settings):
     """실제 LLM 으로 그래프를 만든다. 키가 없으면 get_chat_model 이 LLMKeyMissing 을 던진다."""
     from app.agent.graph import build_graph
@@ -53,6 +91,10 @@ def get_log_repo(request: Request) -> LogRepo:
 
 def get_bus(request: Request) -> EventBus:
     return request.app.state.bus
+
+
+def get_session_locks(request: Request) -> SessionLocks:
+    return request.app.state.session_locks
 
 
 def get_graph_provider(request: Request) -> GraphProvider:

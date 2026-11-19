@@ -10,6 +10,8 @@ TIME_PATTERN = r"^([01]\d|2[0-3]):[0-5]\d$"   # 0 으로 채운 HH:MM — 저장
 Title = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=100)]
 Message = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=500)]
 HHMM = Annotated[str, Field(pattern=TIME_PATTERN)]
+MAX_WON = 10_000_000_000_000   # 10조 원 — sqlite INTEGER(64비트)를 넘지 않는 현실적인 상한
+Money = Annotated[int, Field(ge=0, le=MAX_WON)]
 
 
 # ---------- chat ----------
@@ -71,11 +73,11 @@ class PlanIn(BaseModel):
     gu: str | None = Field(default=None, max_length=50)
     apt_nm: str | None = Field(default=None, max_length=100)
     deal_id: str | None = Field(default=None, max_length=100)
-    deposit_won: int | None = Field(default=None, ge=0)
+    deposit_won: Money | None = None
     product_id: str | None = Field(default=None, max_length=100)
     product_name: str | None = Field(default=None, max_length=100)
-    loan_won: int | None = Field(default=None, ge=0)
-    monthly_interest_won: int | None = Field(default=None, ge=0)
+    loan_won: Money | None = None
+    monthly_interest_won: Money | None = None
     schedule_date: date
     start_time: HHMM | None = None
     end_time: HHMM | None = None

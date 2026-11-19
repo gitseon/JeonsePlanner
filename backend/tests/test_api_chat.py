@@ -2,10 +2,12 @@
 import logging
 import re
 import threading
+import time
 from concurrent.futures import ThreadPoolExecutor
 
 import app.config  # noqa: F401  (.env 를 import 시점에 한 번 읽는다 — 테스트가 환경변수를 바꾸기 전에)
 import pytest
+from helpers import FakeGraph
 
 from app.agent.respond import DISCLAIMER
 
@@ -156,14 +158,143 @@ def test_collector_unsubscribes_after_success_and_failure(client_fake_graph, fak
     assert len(bus._subscribers) == 1                    # 실패한 턴 뒤에도 해제된다
 
 
-def test_chat_without_llm_key(client, monkeypatch):
-    monkeypatch.delenv("GMS_KEY", raising=False)
-    r = client.post("/api/chat", json={"message": "hi"})
+def _assert_key_missing_body(r):
     assert r.status_code == 200
     b = r.json()
     assert b["error"] == KEY_MISSING
     assert b["text"] == "" and b["recommendations"] == [] and b["steps"] == [] and b["replans"] == 0
     assert b["disclaimer"] is None and len(b["session_id"]) == 32
+
+
+def test_chat_without_llm_key(client):
+    """공용 client 는 그래프 공장이 LLMKeyMissing 을 던진다(환경의 키와 무관)."""
+    _assert_key_missing_body(client.post("/api/chat", json={"message": "hi"}))
+
+
+def test_default_client_never_reaches_real_llm_even_if_key_is_set(client, monkeypatch):
+    monkeypatch.setenv("GMS_KEY", "x-not-a-real-key")
+    monkeypatch.setenv("GMS_BASE_URL", "http://127.0.0.1:9/never-called/")
+    _assert_key_missing_body(client.post("/api/chat", json={"message": "hi"}))
+
+
+def test_default_factory_without_llm_key(make_client, monkeypatch):
+    """기본 공장(실제 LLM 공장)을 쓰되 키를 지워서, 네트워크 전에 LLM_KEY_MISSING 으로 끝나는 경로를 확인한다."""
+    monkeypatch.delenv("GMS_KEY", raising=False)
+    _assert_key_missing_body(make_client().post("/api/chat", json={"message": "hi"}))
+
+
+# ---------- 같은 세션의 턴은 직렬화된다 ----------
+
+class GatedGraph(FakeGraph):
+    """invoke 의 시작·끝을 순서대로 기록한다. 첫 호출은 release 가 풀릴 때까지 안에서 기다린다."""
+
+    def __init__(self, bus, **kw):
+        super().__init__(bus, **kw)
+        self.order: list[tuple[str, str]] = []
+        self._order_lock = threading.Lock()
+        self.first_inside = threading.Event()
+        self.release = threading.Event()
+
+    def invoke(self, inp, config=None, **kw):
+        msg = inp["message"]
+        with self._order_lock:
+            self.order.append(("start", msg))
+        if msg == "first":
+            self.first_inside.set()
+            assert self.release.wait(10)
+        try:
+            return super().invoke(inp, config, **kw)
+        finally:
+            with self._order_lock:
+                self.order.append(("end", msg))
+
+
+def _wait_until(predicate, timeout=10.0):
+    deadline = time.monotonic() + timeout
+    while time.monotonic() < deadline:
+        if predicate():
+            return True
+        time.sleep(0.005)
+    return False
+
+
+def test_same_session_turns_run_one_at_a_time(make_client):
+    graphs: list[GatedGraph] = []
+
+    def factory(bus, settings):
+        g = GatedGraph(bus, script=[("step_start", "analyze", {}), ("replan", "judge", {"round": 1})],
+                       replan_round=1)
+        graphs.append(g)
+        return g
+
+    c = make_client(graph_factory=factory)
+    locks = c.app.state.session_locks
+
+    def go(msg):
+        return c.post("/api/chat", json={"session_id": "same", "message": msg}).json()
+
+    with ThreadPoolExecutor(2) as pool:
+        f1 = pool.submit(go, "first")
+        assert graphs or _wait_until(lambda: graphs)
+        assert graphs[0].first_inside.wait(10)
+        f2 = pool.submit(go, "second")
+        # 두 번째 요청이 잠금 앞에서 기다리는 것이 관찰될 때까지(= 요청 2 개가 이 세션에 걸려 있다) 기다린다
+        assert _wait_until(lambda: locks.pending("same") == 2)
+        assert graphs[0].order == [("start", "first")]       # 첫 턴이 끝나기 전에는 두 번째가 시작하지 않는다
+        graphs[0].release.set()
+        r1, r2 = f1.result(timeout=10), f2.result(timeout=10)
+
+    assert graphs[0].order == [("start", "first"), ("end", "first"), ("start", "second"), ("end", "second")]
+    for r in (r1, r2):
+        assert r["error"] is None
+        assert [(s["seq"], s["type"]) for s in r["steps"]] == [(1, "step_start"), (2, "replan")]
+        assert r["replans"] == 1
+    # 로그 seq 도 턴별로 이어진다(섞이지 않는다)
+    events = c.get("/api/logs/same").json()
+    assert [e["type"] for e in events] == ["step_start", "replan", "step_start", "replan"]
+    assert [e["seq"] for e in events] == [1, 2, 3, 4]
+    assert len(locks) == 0
+
+
+def test_different_sessions_do_not_block_each_other(make_client, fake_graphs):
+    barrier = threading.Barrier(2)       # 두 요청이 동시에 그래프 안에 있어야만 통과 — 직렬화되면 BrokenBarrierError
+    fake_graphs.kwargs = {"barrier": barrier, "script": [("step_start", "analyze", {})]}
+    c = make_client(graph_factory=fake_graphs)
+
+    def go(sid):
+        return c.post("/api/chat", json={"session_id": sid, "message": "m"}).json()
+
+    with ThreadPoolExecutor(2) as pool:
+        results = list(pool.map(go, ["one", "two"]))
+    assert [r["error"] for r in results] == [None, None]
+    assert [len(r["steps"]) for r in results] == [1, 1]
+    assert len(c.app.state.session_locks) == 0
+
+
+def test_session_lock_registry_empty_after_requests_and_lock_released_on_error(make_client, fake_graphs):
+    fake_graphs.kwargs = {"script": [("step_start", "analyze", {})], "error": RuntimeError("boom")}
+    c = make_client(graph_factory=fake_graphs)
+    locks = c.app.state.session_locks
+    assert c.post("/api/chat", json={"session_id": "e", "message": "x"}).json()["error"] == INTERNAL
+    assert len(locks) == 0 and locks.pending("e") == 0
+    fake_graphs.graph.error = None                       # 같은 세션의 다음 요청이 막히지 않고 처리된다
+    r = c.post("/api/chat", json={"session_id": "e", "message": "x"})
+    assert r.json()["error"] is None and len(r.json()["steps"]) == 1
+    assert len(locks) == 0
+
+
+def test_session_locks_unit():
+    from app.api.deps import SessionLocks
+
+    locks = SessionLocks()
+    with locks.hold("a"):
+        with locks.hold("b"):                            # 다른 세션은 막지 않는다
+            assert len(locks) == 2 and locks.pending("a") == 1
+    assert len(locks) == 0
+    with pytest.raises(ValueError):
+        with locks.hold("a"):
+            raise ValueError("x")
+    assert len(locks) == 0
 
 
 def test_internal_error_not_leaked(make_client, fake_graphs, caplog):

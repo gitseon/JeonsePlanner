@@ -87,6 +87,39 @@ def test_invalid_plan_rejected_422(client, override):
     assert client.post("/api/plans", json=plan(**override)).status_code == 422
 
 
+MONEY_FIELDS = ("deposit_won", "loan_won", "monthly_interest_won")
+BAD_MONEY = [10**30, 2**63, 10**13 + 1, 1e30, -1]
+
+
+@pytest.mark.parametrize("field", MONEY_FIELDS)
+@pytest.mark.parametrize("value", BAD_MONEY)
+def test_out_of_range_money_is_422_on_post_and_put(client, field, value):
+    assert client.post("/api/plans", json=plan(**{field: value})).status_code == 422
+    saved = client.post("/api/plans", json=plan()).json()["plan"]
+    assert client.put(f"/api/plans/{saved['id']}", json=plan(**{field: value})).status_code == 422
+    assert client.get(f"/api/plans/{saved['id']}").json()[field] == BASE[field]   # 실패한 PUT 은 아무것도 바꾸지 않는다
+
+
+@pytest.mark.parametrize("field", MONEY_FIELDS)
+@pytest.mark.parametrize("literal", ["1e400", "-1e400", '"inf"', '"nan"', '"Infinity"', "NaN", "Infinity"])
+def test_non_finite_money_is_422_not_500(client, field, literal):
+    raw = ('{"title": "t", "schedule_date": "2026-12-01", "%s": %s}' % (field, literal)).encode()
+    headers = {"Content-Type": "application/json"}
+    assert client.post("/api/plans", content=raw, headers=headers).status_code == 422
+    saved = client.post("/api/plans", json=plan()).json()["plan"]
+    assert client.put(f"/api/plans/{saved['id']}", content=raw, headers=headers).status_code == 422
+
+
+@pytest.mark.parametrize("field", MONEY_FIELDS)
+def test_money_cap_is_inclusive_on_post_and_put(client, field):
+    top = 10**13
+    r = client.post("/api/plans", json=plan(**{field: top}))
+    assert r.status_code == 201 and r.json()["plan"][field] == top
+    r = client.put(f"/api/plans/{r.json()['plan']['id']}", json=plan(**{field: top}))
+    assert r.status_code == 200 and r.json()["plan"][field] == top
+    assert client.post("/api/plans", json=plan(**{field: 0})).status_code == 201
+
+
 def test_missing_title_422(client):
     body = plan()
     del body["title"]
