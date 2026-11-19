@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- synthetic — replace with real sample (scripts/check_apis.py saves real_molit.xml) -->
+<response>
+  <header><resultCode>000</resultCode><resultMsg>OK</resultMsg></header>
+  <body>
+    <items>
+      <!-- 2026-11 : 최신 계약 / 월세 / 보증금 없음 / 고가 -->
+      <item>
+        <aptNm>마포래미안푸르지오</aptNm><umdNm> 아현동</umdNm><excluUseAr>84.97</excluUseAr><floor>12</floor>
+        <deposit> 30,000</deposit><monthlyRent>0</monthlyRent>
+        <dealYear>2026</dealYear><dealMonth>11</dealMonth><dealDay>5</dealDay><buildYear>2015</buildYear>
+      </item>
+      <item>
+        <aptNm>공덕자이</aptNm><umdNm>공덕동</umdNm><excluUseAr>59.98</excluUseAr><floor>7</floor>
+        <deposit>5,000</deposit><monthlyRent>120</monthlyRent>
+        <dealYear>2026</dealYear><dealMonth>11</dealMonth><dealDay>10</dealDay><buildYear>2013</buildYear>
+      </item>
+      <item>
+        <aptNm>상암월드컵파크</aptNm><umdNm>상암동</umdNm><excluUseAr>74.90</excluUseAr><floor>3</floor>
+        <deposit>   </deposit><monthlyRent>0</monthlyRent>
+        <dealYear>2026</dealYear><dealMonth>11</dealMonth><dealDay>8</dealDay><buildYear>2005</buildYear>
+      </item>
+      <item>
+        <aptNm>마포프레스티지자이</aptNm><umdNm>염리동</umdNm><excluUseAr>84.90</excluUseAr><floor>20</floor>
+        <deposit>55,000</deposit><monthlyRent>0</monthlyRent>
+        <dealYear>2026</dealYear><dealMonth>11</dealMonth><dealDay>12</dealDay><buildYear>2020</buildYear>
+      </item>
+      <!-- 2026-10 : 같은 단지·동·면적의 이전 계약 / 선택 필드(floor, buildYear) 없음 -->
+      <item>
+        <aptNm>마포래미안푸르지오</aptNm><umdNm>아현동</umdNm><excluUseAr>84.97</excluUseAr><floor>5</floor>
+        <deposit>28,500</deposit><monthlyRent>0</monthlyRent>
+        <dealYear>2026</dealYear><dealMonth>10</dealMonth><dealDay>15</dealDay><buildYear>2015</buildYear>
+      </item>
+      <item>
+        <aptNm>래미안마포리버웰</aptNm><umdNm>대흥동</umdNm><excluUseAr>59.99</excluUseAr>
+        <deposit>40,000</deposit><monthlyRent>0</monthlyRent>
+        <dealYear>2026</dealYear><dealMonth>10</dealMonth><dealDay>2</dealDay>
+      </item>
+      <!-- 2026-09 : 가장 오래된 중복 / 월세 건과 같은 키의 전세 / 공백 패딩 -->
+      <item>
+        <aptNm>마포래미안푸르지오</aptNm><umdNm>아현동</umdNm><excluUseAr>84.97</excluUseAr><floor>9</floor>
+        <deposit>27,000</deposit><monthlyRent>0</monthlyRent>
+        <dealYear>2026</dealYear><dealMonth>9</dealMonth><dealDay>20</dealDay><buildYear>2015</buildYear>
+      </item>
+      <item>
+        <aptNm>공덕자이</aptNm><umdNm>공덕동</umdNm><excluUseAr>59.98</excluUseAr><floor>14</floor>
+        <deposit>38,000</deposit><monthlyRent>0</monthlyRent>
+        <dealYear>2026</dealYear><dealMonth>9</dealMonth><dealDay>3</dealDay><buildYear>2013</buildYear>
+      </item>
+      <item>
+        <aptNm>  성산시영  </aptNm><umdNm> 성산동 </umdNm><excluUseAr> 49.50 </excluUseAr><floor> 2 </floor>
+        <deposit> 24,000 </deposit><monthlyRent> 0 </monthlyRent>
+        <dealYear> 2026 </dealYear><dealMonth> 9 </dealMonth><dealDay> 25 </dealDay><buildYear> 1986 </buildYear>
+      </item>
+    </items>
+    <numOfRows>1000</numOfRows>
+    <pageNo>1</pageNo>
+    <totalCount>9</totalCount>
+  </body>
+</response>
