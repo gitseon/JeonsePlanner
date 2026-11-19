@@ -151,3 +151,46 @@ def test_tool_registration_and_run(fake_molit):
     assert MOLIT_TOOL.parameters["required"] == ["gu"]
     assert isinstance(MOLIT_TOOL.run(gu="마포구")["ok"], bool)  # 실제 today 로도 예외 없이 동작
     assert MOLIT_TOOL.run(nope=1)["error"]["code"] == "BAD_ARGUMENT"
+
+
+def _item(name, day):
+    return {"aptNm": name, "umdNm": "동", "excluUseAr": "59.9", "deposit": "10,000", "monthlyRent": "0",
+            "dealYear": "2026", "dealMonth": "11", "dealDay": str(day)}
+
+
+def test_pagination_collects_all_pages(monkeypatch):
+    monkeypatch.setenv("DATA_GO_KR_KEY", "K")
+    pages = {1: [_item("가", 1), _item("나", 2)], 2: [_item("다", 3)]}
+    calls = []
+
+    def fake(url, params=None, timeout=None, **kw):
+        calls.append(params["pageNo"])
+        return FakeResponse(molit_xml(pages.get(params["pageNo"], []), total=3))
+
+    monkeypatch.setattr("requests.get", fake)
+    deals = search_jeonse_deals("마포구", months=1, today=TODAY)["data"]["deals"]
+    assert calls == [1, 2]  # 3건을 다 받으면 3쪽은 부르지 않는다
+    assert {d["apt_nm"] for d in deals} == {"가", "나", "다"}
+
+
+def test_pagination_stops_at_max_pages(monkeypatch):
+    from app.tools import molit
+
+    monkeypatch.setenv("DATA_GO_KR_KEY", "K")
+    calls = []
+
+    def fake(url, params=None, timeout=None, **kw):
+        calls.append(params["pageNo"])
+        return FakeResponse(molit_xml([_item(f"단지{params['pageNo']}", params["pageNo"])], total=9999))  # 늘 더 있다고 주장
+
+    monkeypatch.setattr("requests.get", fake)
+    r = search_jeonse_deals("마포구", months=1, today=TODAY)
+    assert calls == list(range(1, molit.MAX_PAGES + 1))
+    assert r["ok"] and len(r["data"]["deals"]) == molit.MAX_PAGES
+
+
+def test_upstream_failure_logs_type_not_message(fake_timeout, caplog):
+    with caplog.at_level("WARNING"):
+        search_jeonse_deals("마포구")
+    assert "search_jeonse_deals failed: Timeout" in caplog.text
+    assert "serviceKey" not in caplog.text and "TESTKEY" not in caplog.text and "http" not in caplog.text

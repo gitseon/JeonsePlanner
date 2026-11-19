@@ -4,6 +4,7 @@
 응답 필드명·형식은 공개 문서 기준이며 XML/JSON 둘 다 읽는다(실응답 확인은 scripts/check_apis.py).
 """
 import json
+import logging
 import xml.etree.ElementTree as ET
 from datetime import date
 from urllib.parse import unquote
@@ -14,6 +15,8 @@ from app.config import get_settings
 from app.domain.money import manwon_to_won
 from app.domain.regions import SEOUL_GU, to_lawd_cd
 from app.tools.base import ErrorCode, Tool, fail, ok
+
+logger = logging.getLogger(__name__)
 
 MOLIT_URL = "https://apis.data.go.kr/1613000/RTMSDataSvcAptRent/getRTMSDataSvcAptRent"
 TIMEOUT = 10
@@ -164,7 +167,8 @@ def search_jeonse_deals(gu: str, months: int = 3, deposit_max_won: int | None = 
         raw = [it for ym in yms for it in _fetch_month(key, lawd_cd, ym)]
     except _KeyError:
         return fail(ErrorCode.INVALID_KEY, "공공데이터포털 키가 올바르지 않거나 승인되지 않았습니다.")
-    except Exception:    # requests 예외 원문에는 키가 든 URL이 섞인다 — 메시지에 싣지 않는다
+    except Exception as e:    # requests 예외 원문에는 키가 든 URL이 섞인다 — 메시지에 싣지 않는다
+        logger.warning("tool search_jeonse_deals failed: %s", type(e).__name__)   # 예외 종류만, 원문 금지
         return fail(ErrorCode.UPSTREAM_ERROR, "실거래가 API를 부르지 못했습니다. 잠시 후 다시 시도해 주세요.")
 
     deals = [d for d in (_to_deal(it, lawd_cd) for it in raw) if d]

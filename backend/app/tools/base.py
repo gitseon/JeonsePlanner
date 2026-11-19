@@ -1,7 +1,10 @@
 """Tool 공통 계약: 성공도 실패도 같은 모양, 예외는 밖으로 던지지 않는다."""
+import logging
 from dataclasses import dataclass
 from enum import Enum
 from typing import Callable, Literal
+
+logger = logging.getLogger(__name__)
 
 
 class ErrorCode(str, Enum):
@@ -34,7 +37,9 @@ class Tool:
         """예외 원문(키가 든 URL 등)은 메시지에 싣지 않는다."""
         try:
             return self.func(**kwargs)
-        except TypeError:
+        except TypeError as e:
+            logger.warning("tool %s failed: %s", self.name, type(e).__name__)   # 예외 종류만(NF3002: 원문·트레이스 금지)
             return fail(ErrorCode.BAD_ARGUMENT, "입력값이 규약과 다릅니다.")
-        except Exception:
+        except Exception as e:
+            logger.warning("tool %s failed: %s", self.name, type(e).__name__)
             return fail(ErrorCode.UPSTREAM_ERROR, "Tool 실행 중 오류입니다.")

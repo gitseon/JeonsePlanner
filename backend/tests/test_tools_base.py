@@ -27,3 +27,18 @@ def test_tool_run_passes_through_result_and_hides_exception_text():
 
     r = Tool("x", "d", {}, leak, "external").run()
     assert "SECRET" not in r["error"]["message"] and "http" not in r["error"]["message"]
+
+
+def test_tool_failure_logs_exception_type_only(caplog):
+    def leak():
+        raise RuntimeError("https://x?serviceKey=SECRET")
+
+    def bad_arg(a):
+        return None + a  # 내부 버그로 난 TypeError도 종류가 남아야 한다
+
+    with caplog.at_level("WARNING"):
+        Tool("leaky", "d", {}, leak, "external").run()
+        Tool("buggy", "d", {}, bad_arg, "local").run(a=1)
+    assert "tool leaky failed: RuntimeError" in caplog.text
+    assert "tool buggy failed: TypeError" in caplog.text
+    assert "SECRET" not in caplog.text and "http" not in caplog.text
