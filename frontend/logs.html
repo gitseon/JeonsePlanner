@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>실행 로그 - 전세자금 대출 플래너</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap bar">
+      <a class="brand" href="index.html">전세자금 대출 플래너</a>
+      <nav aria-label="주요 메뉴">
+        <a href="index.html">대화</a>
+        <a href="plans.html">계획 관리</a>
+        <a href="logs.html" aria-current="page">실행 로그</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <h1>실행 로그</h1>
+    <p class="muted">대화 한 번마다 Agent가 거친 단계와 Tool 호출 기록입니다. 기록은 조회와 삭제만 할 수 있습니다.</p>
+    <div id="logs-notice" aria-live="polite"></div>
+    <div id="logs-body" aria-live="polite"><p class="waiting">불러오는 중…</p></div>
+    <section id="log-detail" class="log-detail" aria-label="세션 상세" aria-live="polite"></section>
+  </main>
+
+  <script src="lib.js"></script>
+  <script src="api.js"></script>
+  <script src="dom.js"></script>
+  <script src="logs.js"></script>
+</body>
+</html>

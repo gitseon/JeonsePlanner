@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>대화 - 전세자금 대출 플래너</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap bar">
+      <a class="brand" href="index.html">전세자금 대출 플래너</a>
+      <nav aria-label="주요 메뉴">
+        <a href="index.html" aria-current="page">대화</a>
+        <a href="plans.html">계획 관리</a>
+        <a href="logs.html">실행 로그</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div id="banners" aria-live="polite"></div>
+    <div class="chat-layout">
+      <section class="chat-col" aria-labelledby="chat-h">
+        <h1 id="chat-h">전세 플래너와 대화</h1>
+        <p class="muted">예: "마포구 전세 3억, 자기자금 8천, 월 이자 100만 원 이하"</p>
+        <div id="messages" class="messages" role="log" aria-label="대화 내용"></div>
+        <form id="chat-form" class="chat-form">
+          <label for="message">메시지</label>
+          <textarea id="message" name="message" maxlength="500" rows="2" required aria-describedby="message-hint"></textarea>
+          <p id="message-hint" class="muted hint">최대 500자 · Enter 전송 · Shift+Enter 줄바꿈</p>
+          <div class="btn-row">
+            <button id="send" type="submit" class="btn btn-primary">보내기</button>
+            <button id="new-chat" type="button" class="btn">새 대화</button>
+            <span id="send-status" class="muted" role="status" aria-live="polite"></span>
+          </div>
+        </form>
+      </section>
+
+      <aside class="exec" aria-labelledby="exec-h">
+        <h2 id="exec-h">실행 과정 <span id="exec-summary" class="muted"></span></h2>
+        <div id="exec-body" aria-live="polite">
+          <p class="muted">메시지를 보내면 실행 과정이 여기에 표시됩니다.</p>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <p class="disclaimer">이 결과는 공개된 실거래·금융상품 공시 정보로 계산한 참고 자료입니다. 실제 대출 가능 여부와 금리·한도는 금융회사 심사에 따라 달라지며, 금융 전문가의 상담을 대신하지 않습니다.</p>
+    </div>
+  </footer>
+
+  <script src="lib.js"></script>
+  <script src="api.js"></script>
+  <script src="dom.js"></script>
+  <script src="planform.js"></script>
+  <script src="render.js"></script>
+  <script src="chat.js"></script>
+</body>
+</html>
