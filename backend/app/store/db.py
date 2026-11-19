@@ -33,6 +33,14 @@ CREATE TABLE IF NOT EXISTS run_events (
 );
 
 CREATE UNIQUE INDEX IF NOT EXISTS idx_run_events_session_seq ON run_events (session_id, seq);
+
+CREATE TABLE IF NOT EXISTS run_verdicts (
+    session_id TEXT PRIMARY KEY,
+    verdict TEXT NOT NULL,
+    warnings TEXT NOT NULL,
+    diagnosis TEXT,
+    created_at TEXT NOT NULL
+);
 """
 
 

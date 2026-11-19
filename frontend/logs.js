@@ -6,6 +6,8 @@
   const detail = document.getElementById("log-detail");
   const notice = document.getElementById("logs-notice");
   let openId = null;
+  let detailRequest = 0;
+  const verdictLabels = { normal: "정상", anomaly: "이상 징후", undetermined: "판정 불가" };
 
   function say(kind, text) {
     clear(notice);
@@ -16,11 +18,36 @@
     return badge(type, type === "error" ? "fail" : type === "replan" ? "warn" : "muted");
   }
 
+  function renderVerdict(response) {
+    const panel = el("section", { cls: "block" }, el("h3", { text: "최근 실행 판정" }));
+    if (!response.ok) {
+      panel.appendChild(el("p", { cls: "muted", text: response.error.message }));
+      return panel;
+    }
+    const { verdict, warnings, diagnosis } = response.data;
+    panel.appendChild(badge(verdictLabels[verdict] || verdictLabels.undetermined,
+      verdict === "anomaly" ? "warn" : verdict === "normal" ? "ok" : "muted"));
+    if (warnings.length) {
+      panel.appendChild(el("ul", {}, warnings.map((warning) =>
+        el("li", {}, el("code", { text: warning.kind }), " " + warning.detail))));
+    }
+    if (diagnosis) {
+      panel.appendChild(el("h4", { text: "원인 진단" }));
+      panel.appendChild(el("p", { text: diagnosis }));
+    }
+    return panel;
+  }
+
   async function showDetail(id) {
     openId = id;
+    const request = ++detailRequest;
     clear(detail);
     detail.appendChild(el("p", { cls: "waiting", text: "불러오는 중…", attrs: { role: "status" } }));
-    const r = await Api.apiFetch("/api/logs/" + encodeURIComponent(id));
+    const endpoint = "/api/logs/" + encodeURIComponent(id);
+    const verdict = await Api.apiFetch(endpoint + "/verdict");
+    if (request !== detailRequest || openId !== id) return;
+    const r = await Api.apiFetch(endpoint);
+    if (request !== detailRequest || openId !== id) return;
     clear(detail);
     if (!r.ok) {
       detail.appendChild(el("div", { cls: "notice notice-error", attrs: { role: "alert" }, text: r.error.message }));
@@ -34,6 +61,7 @@
       el("td", { text: e.step || "-" }),
       el("td", {}, el("pre", { cls: "payload", text: JSON.stringify(e.payload, null, 2) }))));
     detail.appendChild(el("h2", { text: "세션 " + id + " — 이벤트 " + events.length + "건" }));
+    detail.appendChild(renderVerdict(verdict));
     detail.appendChild(tableWrap(el("table", { cls: "log-table" }, el("caption", { cls: "sr-only", text: "세션 실행 이벤트" }),
       el("thead", {}, el("tr", {}, ["seq", "시각", "type", "step", "payload"].map((h) => el("th", { text: h, attrs: { scope: "col" } })))),
       el("tbody", {}, rows))));

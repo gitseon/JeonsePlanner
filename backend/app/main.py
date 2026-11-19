@@ -5,6 +5,7 @@
 """
 import logging
 from contextlib import asynccontextmanager
+from functools import partial
 from pathlib import Path
 
 from fastapi import FastAPI, Request
@@ -41,16 +42,18 @@ def create_app(*, settings: Settings | None = None, db_path: str | None = None, 
         conn = connect(path)
         init_db(conn)
         bus = EventBus()
-        LoggingAgent(LogRepo(conn)).attach(bus)
+        log_repo = LogRepo(conn)
+        log_agent = LoggingAgent(log_repo)
+        log_agent.attach(bus)
         state = app.state
         state.settings_override = settings
         state.conn = conn
         state.bus = bus
         state.plan_repo = PlanRepo(conn)
-        state.log_repo = LogRepo(conn)
+        state.log_repo = log_repo
         state.session_locks = SessionLocks()
-        state.graph_provider = GraphProvider(graph_factory or default_graph_factory, bus,
-                                             lambda: settings or get_settings())
+        factory = graph_factory or partial(default_graph_factory, assess_run=log_agent.assess)
+        state.graph_provider = GraphProvider(factory, bus, lambda: settings or get_settings())
         try:
             yield
         finally:

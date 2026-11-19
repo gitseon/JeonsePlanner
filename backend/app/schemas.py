@@ -1,6 +1,6 @@
 """API 요청·응답 모델(Pydantic v2). 모든 라우터가 여기 모델만 쓴다."""
 from datetime import date
-from typing import Annotated
+from typing import Annotated, Literal
 
 from pydantic import BaseModel, Field, StringConstraints, model_validator
 
@@ -58,7 +58,7 @@ class ChatResponse(BaseModel):
     replans: int = 0
     intent: str | None = None
     error: ErrorView | None = None
-    sources: list[dict] = Field(default_factory=list)   # 규정 출처 — Task 11 전까지 비어 있다
+    sources: list[dict] = Field(default_factory=list)   # 답변에 인용된 규정 출처
 
 
 # ---------- plans ----------
@@ -118,6 +118,19 @@ class LogEventOut(BaseModel):
     type: str
     step: str | None = None
     payload: dict
+
+
+class VerdictWarning(BaseModel):
+    kind: str
+    detail: str
+
+
+class LogVerdictOut(BaseModel):
+    session_id: str
+    verdict: Literal["normal", "anomaly", "undetermined"]
+    warnings: list[VerdictWarning] = Field(default_factory=list)
+    diagnosis: str | None = None
+    created_at: str | None = None
 
 
 # ---------- health ----------

@@ -68,12 +68,13 @@ class SessionLocks:
             return len(self._entries)
 
 
-def default_graph_factory(bus: EventBus, settings: Settings):
+def default_graph_factory(bus: EventBus, settings: Settings, *, assess_run=None):
     """실제 LLM 으로 그래프를 만든다. 키가 없으면 get_chat_model 이 LLMKeyMissing 을 던진다."""
     from app.agent.graph import build_graph
     from app.agent.llm import get_chat_model
 
-    return build_graph(get_chat_model(settings, fast=True), get_chat_model(settings), bus, settings)
+    return build_graph(get_chat_model(settings, fast=True), get_chat_model(settings), bus, settings,
+                       assess_run=assess_run)
 
 
 def current_settings(request: Request) -> Settings:

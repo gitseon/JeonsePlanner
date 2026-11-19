@@ -1,4 +1,6 @@
 """로그·헬스·수명주기·CORS·오류 처리 API 테스트."""
+from concurrent.futures import ThreadPoolExecutor
+
 import app.config  # noqa: F401  (.env 를 import 시점에 한 번 읽는다 — 테스트가 환경변수를 바꾸기 전에)
 import pytest
 
@@ -156,6 +158,34 @@ def test_unhandled_error_returns_generic_500(client, monkeypatch):
 def test_openapi_lists_all_route_groups(client):
     paths = client.get("/openapi.json").json()["paths"]
     assert set(paths) == {"/api/health", "/api/chat", "/api/plans", "/api/plans/{plan_id}", "/api/logs",
-                          "/api/logs/{session_id}"}
+                        "/api/logs/{session_id}", "/api/logs/{session_id}/verdict"}
     assert set(paths["/api/logs/{session_id}"]) == {"get", "delete"}
     assert set(paths["/api/logs"]) == {"get"}
+
+
+def test_verdict_for_legacy_logs_saved_result_and_deleted_session(client):
+    path = "/api/logs/test-run/verdict"
+    assert client.get(path).status_code == 404
+    repo = client.app.state.log_repo
+    repo.append("test-run", "step_start", "analyze", {}, "2026-11-19")
+    assert client.get(path).json()["verdict"] == "undetermined"
+    warnings = [{"kind": "REPEATED_CALL", "detail": "중복 조회 1회"}]
+    repo.save_verdict("test-run", "anomaly", warnings, "입력 인자를 확인하세요.")
+    data = client.get(path).json()
+    assert data["verdict"] == "anomaly" and data["warnings"] == warnings
+    assert data["diagnosis"] == "입력 인자를 확인하세요."
+    repo.append("test-run", "step_start", "analyze", {}, "2026-11-19")
+    assert client.get(path).json()["verdict"] == "undetermined"
+    assert client.delete("/api/logs/test-run").status_code == 204
+    assert client.get(path).status_code == 404
+
+
+def test_verdict_can_be_read_during_a_chat_turn(client):
+    session_id = "active-turn"
+    client.app.state.log_repo.append(session_id, "step_start", "analyze", {}, "2026-11-19")
+    with ThreadPoolExecutor(max_workers=1) as pool:
+        with client.app.state.session_locks.hold(session_id):
+            result = pool.submit(client.get, f"/api/logs/{session_id}/verdict").result(timeout=3)
+
+    assert result.status_code == 200
+    assert result.json()["verdict"] == "undetermined"

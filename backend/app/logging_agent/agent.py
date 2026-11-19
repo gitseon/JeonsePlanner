@@ -1,12 +1,9 @@
-"""로깅 서브 Agent. 이벤트를 받아 실행 로그 저장소에 그대로 적는다.
-
-규칙 기반으로만 동작한다 — LLM 을 부르지 않고, 어떤 LLM 라이브러리도 가져오지 않는다.
-기록이 실패해도 예외를 밖으로 내보내지 않는다(주 Agent 의 응답을 깨뜨리지 않기 위해).
-"""
+"""실행 이벤트를 기록하고 최근 턴의 이상 징후를 규칙으로 판정한다."""
 import logging
 from collections.abc import Callable
 
 from app.events import Event, EventBus
+from app.logging_agent.inspector import diagnose, inspect
 
 logger = logging.getLogger(__name__)
 
@@ -25,3 +22,15 @@ class LoggingAgent:
 
     def attach(self, bus: EventBus) -> Callable[[], None]:
         return bus.subscribe(self.handle)
+
+    def assess(self, session_id: str, max_replan: int, llm) -> dict:
+        events = self._repo.get_session(session_id, latest_turn=True)
+        verdict = inspect(events, max_replan)
+        if not events:
+            return verdict
+        self._repo.save_verdict(session_id, **verdict)
+        if verdict["verdict"] == "anomaly":
+            diagnosis = diagnose(events, verdict["warnings"], llm)
+            if diagnosis:
+                self._repo.save_verdict(session_id, **verdict, diagnosis=diagnosis)
+        return verdict
