@@ -118,8 +118,8 @@ docs/                기획 검증, Agent 설계, Tool 정의, API 명세, 검�
 | 출처 | 용도 | 이용 조건·호출 한도 |
 |---|---|---|
 | 국토교통부 아파트 전월세 실거래가(공공데이터포털 `RTMSDataSvcAptRent`) | 전세 후보와 보증금 | 포털 안내: 무료, 이용허락범위 제한 없음, 개발계정 트래픽 10,000(운영계정은 활용사례 등록 후 증설 신청) |
-| 금융감독원 금융상품한눈에(`rentHouseLoanProductsSearch`) | 전세자금대출 상품·금리·한도 | 개인 계정 일일 10,000건. 실시간 연동을 허용하며 제공 정보의 복제·저장·전송을 제한합니다. [공식 이용약관](https://finlife.fss.or.kr/finlife/api/finlifeApiKey/list.do?menuNo=700034) |
-| 한국은행 ECOS(`StatisticSearch`, 기준금리 `722Y001`) | 기준금리 | 출처 표시 및 인증키 관리 의무. 과다 호출은 `ERROR-602`로 제한하며, 공개 명세에서 일일 수치 한도는 확인되지 않았습니다. [ECOS 개발 명세와 하단 이용약관](https://ecos.bok.or.kr/api/#/DevGuide/DevSpeciflcation) |
+| 금융감독원 금융상품한눈에(`rentHouseLoanProductsSearch`) | 전세자금대출 상품·금리·한도 | 개인 계정 일일 10,000건. 실시간 연동을 허용하며 제공 정보의 복제·저장·전송을 제한하므로 저장하지 않고, 상품 정보를 보여 주는 화면에는 약관 제9조 제4항에 따라 출처(금융상품통합비교공시시스템(금융감독원) 금융회사 상품정보)를 표시합니다. [공식 이용약관](https://finlife.fss.or.kr/finlife/api/finlifeApiKey/list.do?menuNo=700034) |
+| 한국은행 ECOS(`StatisticSearch`, 기준금리 `722Y001`) | 기준금리 | 출처 표시 및 인증키 관리 의무. 호출 한도는 3분 내 300회이며 넘으면 `ERROR-602`로 30분간 사용이 제한됩니다(한국은행 통계플랫폼팀 문의 답변). 대화 한 번에 1회 호출해 한도에 걸릴 일이 거의 없습니다. [ECOS 개발 명세와 하단 이용약관](https://ecos.bok.or.kr/api/#/DevGuide/DevSpeciflcation) |
 | 국가법령정보 공동활용(법제처) · RegLens | 대출 관련 법령·감독규정 본문과 색인 | 법령 본문 수집에는 승인된 `LAW_OC`가 필요합니다. 법령·고시·훈령은 저작권법 제7조에 따라 보호받지 않는 저작물이며 출처를 표시합니다. 정확한 약관과 `LAW_OC` 사용 규정은 [open.law.go.kr](https://open.law.go.kr/)에서 확인하세요 |
 | SSAFY GMS | LLM(Claude·OpenAI 모델)·임베딩 호출 | 호출량은 GMS 계정 한도를 따릅니다 |
 
