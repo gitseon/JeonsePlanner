@@ -3,6 +3,8 @@
 (function (root) {
   "use strict";
 
+  // 금융감독원 오픈 API 이용약관 제9조 제4항: 제공받은 정보로 만든 화면에는 이 출처를 명시해야 한다.
+  const FSS_ATTRIBUTION = "이 결과는 금융상품통합비교공시시스템(금융감독원) 금융회사 상품정보를 사용한 결과입니다.";
   const DISCLAIMER = "이 결과는 공개된 실거래·금융상품 공시 정보로 계산한 참고 자료입니다. 실제 대출 가능 여부와 금리·한도는 " +
     "금융회사 심사에 따라 달라지며, 금융 전문가의 상담을 대신하지 않습니다.";
 
@@ -354,7 +356,7 @@
   }
 
   const api = {
-    DISCLAIMER, formatWon, formatRange, formatRate, toolLabel, buildTimeline, describeError, errorFromHttp,
+    DISCLAIMER, FSS_ATTRIBUTION, formatWon, formatRange, formatRate, toolLabel, buildTimeline, describeError, errorFromHttp,
     healthBanners, validatePlanForm, planToPayload, titleFromRecommendation, recommendationToPlanFields,
     formatPlanTime, overlapLines, shortId, formatCreated, criteriaLines, baseRateLine, safeStorageGet, safeStorageSet,
   };

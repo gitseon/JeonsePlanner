@@ -317,3 +317,8 @@ test("shortId / formatCreated", () => {
   assert.equal(L.formatCreated(""), "-");
   assert.equal(L.formatCreated("이상한 값"), "이상한 값");
 });
+
+test("FSS_ATTRIBUTION: 금감원 약관 제9조 제4항이 요구하는 출처 문구를 담는다", () => {
+  assert.ok(L.FSS_ATTRIBUTION.includes("금융상품통합비교공시시스템(금융감독원) 금융회사 상품정보"));
+  assert.match(L.FSS_ATTRIBUTION, /사용한 결과/);
+});

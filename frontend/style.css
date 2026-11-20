@@ -158,6 +158,7 @@ tr.save-row[hidden] { display: none; }
 .disclaimer { margin-top: 1rem; padding: .6rem .8rem; border-left: 4px solid var(--warn-fg); background: var(--surface-2); font-size: .9rem; }
 .site-footer { border-top: 1px solid var(--border); background: var(--surface); padding-block: .5rem; }
 .site-footer .disclaimer { margin: 0; }
+.attribution { margin: .4rem 0 0; font-size: .85rem; color: var(--muted); }
 .save-host .plan-form { max-width: 720px; }
 
 /* 실행 과정 타임라인 */

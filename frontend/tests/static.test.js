@@ -94,3 +94,9 @@ test("스크립트에 실제 키 값처럼 보이는 문자열이 없다", () =>
     assert.ok(!/serviceKey|authKey|api_key\s*=/i.test(t), f);
   }
 });
+
+test("상품 정보를 보여 주는 화면(대화·계획 관리)에 금감원 출처 문구가 고정으로 있다", () => {
+  const { FSS_ATTRIBUTION } = require("../lib.js");
+  assert.ok(read("index.html").includes(FSS_ATTRIBUTION), "index.html");
+  assert.ok(read("plans.html").includes(FSS_ATTRIBUTION), "plans.html");
+});

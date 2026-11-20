@@ -109,6 +109,9 @@
     if (evidence.length) {
       card.appendChild(section("근거", list(evidence.map((e) => Lib.toolLabel(e.tool) + ": " + e.summary))));
     }
+    if (recs.length || (data.excluded || []).length) {
+      card.appendChild(el("p", { cls: "attribution", attrs: { role: "note" }, text: Lib.FSS_ATTRIBUTION }));
+    }
     card.appendChild(el("p", { cls: "disclaimer", attrs: { role: "note" }, text: data.disclaimer || Lib.DISCLAIMER }));
     return card;
   }
