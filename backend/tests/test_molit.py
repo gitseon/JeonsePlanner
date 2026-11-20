@@ -1,4 +1,5 @@
 from datetime import date
+from threading import Barrier
 
 import pytest
 
@@ -47,6 +48,24 @@ def test_filters_apply_after_dedupe(fake_molit):
     assert d["error"]["code"] == "NO_DATA"
     d = search_jeonse_deals("마포구", area_min=80, today=TODAY)["data"]
     assert {x["apt_nm"] for x in d["deals"]} == {"마포프레스티지자이", "마포래미안푸르지오"}
+
+
+def test_expanded_search_fetches_independent_months_concurrently(fake_molit, monkeypatch):
+    workers = Barrier(3, timeout=1)
+
+    def synchronize(url, params=None, **kwargs):
+        if params["DEAL_YMD"] in {"202610", "202609", "202608"}:
+            workers.wait()
+        return fake_molit(url, params=params, **kwargs)
+
+    monkeypatch.setattr("requests.get", synchronize)
+    result = search_jeonse_deals("마포구", months=4, today=TODAY)
+
+    assert result["ok"]
+    assert result["data"]["period"] == ["202608", "202611"]
+    assert sorted(call["params"]["DEAL_YMD"] for call in fake_molit.calls) == [
+        "202608", "202609", "202610", "202611",
+    ]
 
 
 def test_request_params_and_key_decoding(fake_molit, monkeypatch):

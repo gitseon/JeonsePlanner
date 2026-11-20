@@ -6,7 +6,9 @@
 import json
 import logging
 import xml.etree.ElementTree as ET
+from concurrent.futures import ThreadPoolExecutor
 from datetime import date
+from functools import partial
 from urllib.parse import unquote
 
 import requests
@@ -24,6 +26,7 @@ PAGE_SIZE = 1000
 MAX_PAGES = 5          # 한 구·한 달 임대 신고는 보통 이 안에 들어온다
 MAX_MONTHS = 12
 MAX_DEALS = 20
+MONTH_WORKERS = 3
 
 BASE_NOTE = "실거래 기준(현재 매물 아님)"
 ESTIMATED_NOTE = "이번 달 신고분이 아직 없어 직전 달까지 조회했습니다"
@@ -164,7 +167,15 @@ def search_jeonse_deals(gu: str, months: int = 3, deposit_max_won: int | None = 
 
     yms = _month_list(today or date.today(), months)
     try:
-        raw = [it for ym in yms for it in _fetch_month(key, lawd_cd, ym)]
+        fetch = partial(_fetch_month, key, lawd_cd)
+        if months <= MONTH_WORKERS:
+            raw = [item for ym in yms for item in fetch(ym)]
+        else:
+            # 첫 달로 인증을 확인한 뒤, 서로 독립적인 나머지 달을 겹쳐 조회한다.
+            raw = fetch(yms[0])
+            with ThreadPoolExecutor(max_workers=MONTH_WORKERS) as pool:
+                for items in pool.map(fetch, yms[1:]):
+                    raw.extend(items)
     except _KeyError:
         return fail(ErrorCode.INVALID_KEY, "공공데이터포털 키가 올바르지 않거나 승인되지 않았습니다.")
     except Exception as e:    # requests 예외 원문에는 키가 든 URL이 섞인다 — 메시지에 싣지 않는다
