@@ -1,133 +1,116 @@
-# 전세자금 대출 플래너
+# JeonsePlanner | 전세자금 대출 플래너
 
-서울 아파트 전세 실거래와 공시 대출 상품을 바탕으로 월 이자를 계산하고 상담 일정을 저장합니다. 대출 규정 질문에는 RegLens 색인에서 찾아 인용한 출처를 표시합니다.
+**내 예산으로 어느 정도의 전세를 알아볼 수 있을까?** 서울 아파트 전세 실거래와 금융상품 공시를 조회해 보증금·자기자금·월 이자 한도에 맞는 조합을 보여주는 SSAFY AI 코어 프로젝트입니다. 후보가 부족하면 조회 범위를 단계적으로 넓히고, 대출 규정 질문에는 RegLens에서 찾은 조문과 원문 링크를 제공합니다.
 
-> 이 결과는 공개 실거래 및 금융상품 공시 자료로 계산한 참고 정보입니다. 실제 대출 가능 여부와 금리·한도는 금융회사 심사에 따라 달라지며, 금융 전문가의 상담을 대신하지 않습니다.
+> 실거래 데이터는 이미 체결된 계약 기록입니다. 대출 조건은 공개 공시를 바탕으로 한 추정치이며, 실제 적용 금리와 한도는 금융회사 심사에 따라 달라집니다.
 
-- 필수 기능 F3001~F3019: 외부 데이터 조회, 제약 판단과 재계획, 조건이 이어지는 대화, 상담 일정·실행 로그 관리
-- 선택한 심화 기능: F3020 로그 이상 징후 판정, F3022 RegLens 규정 검색. F3021과 F3023은 선택하지 않았습니다.
+![전세 후보와 예상 월 이자를 보여주는 대화 화면](docs/verification/chat-recommendation.png)
 
-## 대표 요청
+[로컬 실행](#로컬-실행) · [규정 색인 준비](#규정-색인-준비) · [검증 결과](#검증-결과) · [설계 문서](#설계-문서)
 
-"마포구에서 전세 3억 이하, 자기자금 8천만 원, 월 이자 100만 원 이하" 처럼 말하면 다음을 합니다.
+## 주요 기능
 
-1. 요청에서 지역·보증금 상한·자기자금·월 이자 상한을 뽑고, 말하지 않은 조건은 비워 둡니다. 월 이자 상한이 있는데 자기자금을 말하지 않으면 Tool을 부르기 전에 되묻습니다.
-2. 최근 실거래 전세, 공시 전세자금대출 상품, 기준금리를 조회합니다.
-3. 월 이자를 계산해 조건에 맞는 전세 후보와 대출 상품 조합을 추천합니다. 판단 기준, 근거, 제외한 후보와 사유를 함께 보여 줍니다.
-4. 조건에 맞는 후보가 없으면 재계획합니다(최대 3회). 한계에 이르면 상한에서 거꾸로 계산한 "가능한 최대 보증금"을 알려 주고 조건 조정을 묻습니다.
-5. 마음에 드는 후보는 상담 일정으로 저장합니다.
+| 기능 | 동작 |
+| --- | --- |
+| 전세 예산 추천 | 예를 들어 “마포구 전세 3억 이하, 자기자금 8천만 원, 월 이자 100만 원 이하”를 입력하면 전세 보증금과 공시 대출금리를 비교합니다. 필수 조건이 빠지면 API 호출 전에 되묻고, 추천 근거와 제외 사유를 표시합니다. |
+| 제약을 유지하는 재계획 | 자기자금과 월 이자 상한을 유지하며 **조회 기간 확대 → 인접 구 → 보험권 추가** 순으로 최대 3회 재계획합니다. 후보가 없으면 월 이자 상한에서 역산한 최대 보증금을 안내합니다. |
+| 법령 근거 검색 | RegLens의 Chroma 색인에서 현행 조문 본문을 먼저 검색합니다. 본문 근거가 없으면 메타데이터로 답변 범위를 제한하고, 확인 가능한 근거에는 조문과 링크를 붙입니다. |
+| 상담 일정과 실행 로그 | 후보를 상담 일정으로 저장하고 시간 겹침을 확인합니다. 실행 로그에서 도구 호출과 재계획을 확인할 수 있으며, 이상 징후로 판정된 실행에만 LLM 진단을 수행합니다. |
 
-## 기능
+추천은 서울 25개 구의 아파트 전세를 지원합니다. 월 이자는 만기일시상환 상품의 **필요 대출액 × 공시 최고금리 ÷ 12**로 계산하며, 숫자로 확인할 수 없는 상품 한도는 화면에 별도로 표시합니다.
 
-### 필수 기능
+## 구조
 
-| 영역 | 내용 |
-|---|---|
-| Tool (F3001~F3004) | 외부 API Tool 3종을 이름·설명·입력 스키마와 함께 등록합니다. 모든 Tool은 예외 대신 `ok`/`error(code, message)`로 답합니다. `search_jeonse_deals`(실거래 전세), `get_jeonse_loan_products`(공시 대출 상품), `get_base_rate`(기준금리) |
-| 요청 분석·계획·실행 (F3005~F3007) | 기준·선호·제약 조건 추출, 요청에 필요한 Tool만 계획, 앞선 결과를 합쳐 실행. Tool 하나가 실패해도 나머지는 계속합니다 |
-| 제약 판단 (F3008) | 월 이자 = 대출 필요액(보증금 − 자기자금) × 공시 **최고 금리** ÷ 12 를 상한과 비교합니다. 개인별 금리·한도는 알 수 없어 계산하지 않고, 상한에서 역산한 최대 보증금을 제시합니다. 금액 계산은 소수 오차 없이 정확히 합니다 |
-| 재계획 (F3009) | 조건에 맞는 후보가 없을 때만 조회 기간 확대(6개월) → 인접 구 → 금융권 확대(보험) 순으로 넓힙니다. 이미 받은 Tool 결과는 다시 호출하지 않고, 상한은 3회입니다 |
-| 대화 맥락 (F3010) | 직전 조건과 요약만 기억합니다. Tool 원본 응답은 저장하지 않습니다. 바꾼 조건만 갱신합니다 |
-| 최종 응답 (F3011) | 추천 항목, 판단 기준, 근거 Tool 결과, 제외 사유, 면책 안내 |
-| 로깅 (F3012~F3014) | 메인 Agent는 단계·Tool 호출·LLM 판단을 이벤트로 발행하기만 하고, 로깅 Agent(LLM 미사용)가 구독해 세션별 실행 로그로 저장합니다. 로그는 조회·삭제만 되고 수정 API는 없습니다 |
-| 계획 관리 (F3015~F3016) | 상담 일정 저장·조회·수정·삭제. 같은 날짜에 시간이 겹치면 저장은 하되 겹치는 계획을 함께 알립니다 |
-| 서버·화면 (F3017~F3019) | FastAPI 서버와 화면 3개(대화, 계획 관리, 실행 로그). 실행 단계·Tool 호출 이력·재계획 지점·처리 중 상태·Tool 실패와 키 누락 안내를 보여 줍니다 |
+```mermaid
+flowchart LR
+    UI["대화 · 일정 · 실행 로그"] --> API["FastAPI"]
+    API --> G["LangGraph"]
+    G --> A["분석 → 계획 → 실행 → 판단"]
+    A -->|"후보 부족"| R["조건을 유지해 재계획"]
+    R --> A
+    A -->|"전세·대출 조회"| T["국토교통부 · 금감원 · ECOS"]
+    A -->|"규정 질문"| L["RegLens · Chroma"]
+    A --> E["이벤트 · 로그 판정"]
+    E --> DB[("SQLite")]
+    API -->|"상담 일정"| DB
+```
 
-### 심화 기능 적용 요약
+백엔드는 **Python · FastAPI · LangGraph**, 일정과 실행 로그는 **SQLite**, 규정 검색은 **Chroma**를 사용합니다. 프론트엔드는 HTML·CSS·JavaScript로 구성되어 별도 빌드 없이 실행할 수 있습니다.
 
-- **F3020 로그 이상 징후 판정**: 실행 로그의 이벤트를 규칙으로 대조해 같은 Tool·같은 입력의 반복 호출, 재계획 상한 도달, 계획에 없던 Tool 호출을 찾습니다. 근거 이벤트가 없으면 "이상 없음"이 아니라 "판정 불가"로 남깁니다. 이상으로 판정한 실행에만 LLM이 원인을 진단하고, 진단은 판정과 분리해 저장합니다(정상 실행에는 LLM을 부르지 않습니다). 진단이 실패해도 판정과 로그는 남고, 진단에는 시간 제한이 있습니다. `GET /api/logs/{session_id}/verdict`와 로그 화면에서 확인합니다.
-- **F3022 RegLens 규정 검색**: 2회차 RegLens가 만든 Chroma 색인을 읽기 전용으로 검색하는 로컬 Tool `search_regulations`. 중도상환수수료·설명의무처럼 공시 API로 알 수 없는 제도 질문에 쓰이고, 인용한 근거의 제목·조문·원문 링크를 보여 줍니다. 근거에 없는 내용은 "확인되지 않는다"고 답하고, 색인이 없으면 `NO_INDEX`로 안내합니다.
+## 로컬 실행
 
-### 알아 둘 점
-
-- 서울 25개 구만 지원합니다. 다른 지역을 말하면 서울의 구를 다시 묻습니다.
-- 실거래가는 **이미 체결된 계약 기록**이며 현재 나와 있는 매물이 아닙니다. 응답과 화면에 조회한 계약월 범위를 표시합니다.
-- 월 이자 판단은 만기일시상환 상품만 합니다. 분할상환 상품은 상환 기간을 알 수 없어 제외 사유와 함께 표시합니다.
-- 상품의 한도 문구가 숫자로 읽히지 않으면 한도를 지어내지 않고 "한도 미확인(심사 필요)"으로 표시합니다. 실제 공시 문구 80개 중 79개를 읽습니다.
-
-## 실행
-
-프로젝트 루트에서 Python 3.12 가상환경을 활성화한 뒤 설치합니다.
+Python 3.12 가상환경을 활성화한 뒤 프로젝트 루트에서 설치합니다.
 
 ```sh
 python -m pip install -r backend/requirements.txt -r backend/requirements-dev.txt
 ```
 
-`backend/.env.example`을 `backend/.env`로 복사하고 필요한 인증값을 입력합니다. 인증값은 `.env`에만 두고 저장소에는 올리지 않습니다(`.gitignore`에 포함).
+[`backend/.env.example`](backend/.env.example)을 `backend/.env`로 복사하고 사용할 기능의 인증값을 설정합니다.
 
-| 설정 | 발급·사용처 |
-|---|---|
-| `GMS_KEY` | SSAFY GMS에서 발급한 키. 요청 분석·답변 생성·이상 징후 진단(Claude 또는 OpenAI 모델)과 규정 검색의 임베딩에 공통으로 사용하며, 별도의 Anthropic·OpenAI 키는 필요 없음 |
-| `DATA_GO_KR_KEY` | 아파트 전월세 실거래가 API 활용신청 승인 후 발급받은 일반 인증키. [공공데이터포털](https://www.data.go.kr/data/15126474/openapi.do) |
-| `FSS_FINLIFE_KEY` | 금융상품한눈에 Open API의 전세자금대출상품 인증키. [금융감독원 금융상품한눈에](https://finlife.fss.or.kr/) |
-| `ECOS_KEY` | 기준금리 조회용 Open API 인증키. [한국은행 ECOS](https://ecos.bok.or.kr/api/) |
-| `LAW_OC` | RegLens 본문 색인용 인증값. [국가법령정보 공동활용 신청](https://open.law.go.kr/LSO/information/guide.do) |
+| 환경변수 | 사용처 |
+| --- | --- |
+| `GMS_KEY` | SSAFY GMS의 요청 분석, 답변 생성, 이상 징후 진단 및 임베딩 |
+| `DATA_GO_KR_KEY` | 국토교통부 아파트 전월세 실거래. [공공데이터포털](https://www.data.go.kr/data/15126474/openapi.do) |
+| `FSS_FINLIFE_KEY` | 전세자금대출 상품 공시. [금융감독원 금융상품한눈에](https://finlife.fss.or.kr/) |
+| `ECOS_KEY` | 한국은행 기준금리. 기준금리 조회 실패 시에도 실거래와 대출 상품을 조회할 수 있으면 추천을 계속합니다. [한국은행 ECOS](https://ecos.bok.or.kr/api/) |
+| `LAW_OC` | 현행 법령 본문 수집. 만들어 둔 색인을 조회할 때는 본문 수집용 인증값이 필요하지 않습니다. [국가법령정보 공동활용](https://open.law.go.kr/LSO/information/guide.do) |
 
-**LLM 모델 선택:** `CHAT_MODEL`(답변 생성)과 `FAST_MODEL`(요청 분석)에 설정한 이름으로 공급자가 정해집니다. 기본값은 둘 다 `claude-haiku-5-5`이며, 이름이 `claude`로 시작하면 GMS의 Anthropic 경로(`ANTHROPIC_BASE_URL`)를, 그 밖의 이름(예: `gpt-6.1-sol`, `gpt-6-luna`)이면 GMS의 OpenAI 호환 경로(`GMS_BASE_URL`)를 씁니다. 두 값을 서로 다른 공급자로 둘 수도 있습니다. **규정 검색의 임베딩은 항상 OpenAI 임베딩(`EMBEDDING_MODEL`)을 씁니다.** Claude에는 임베딩 모델이 없고, RegLens 색인이 같은 모델로 만들어져 있어 질의도 같아야 하기 때문입니다.
+`CHAT_MODEL`과 `FAST_MODEL`은 기본으로 `claude-haiku-5-5`를 사용합니다. `claude`로 시작하는 모델은 GMS의 Anthropic 경로를, 나머지는 OpenAI 호환 경로를 사용합니다. 규정 검색용 임베딩 모델은 RegLens의 색인과 같아야 합니다.
 
-선택 설정(모두 `backend/.env.example`에 설명이 있습니다): `CHAT_MODEL`, `FAST_MODEL`, `ANTHROPIC_BASE_URL`, `LLM_MAX_TOKENS`(Claude 응답 최대 토큰, 기본 2048), `GMS_BASE_URL`, `EMBEDDING_MODEL`, `MAX_REPLAN`(재계획 상한, 기본 3), `DB_PATH`(기본 `planner.db`), `LLM_TIMEOUT_SEC`(기본 30), `LLM_MAX_RETRIES`(기본 1), `DIAGNOSIS_TIMEOUT_SEC`(기본 10), `REGLENS_CHROMA_DIR`. 타임아웃·재시도 값은 양수만 유효하고 아니면 기본값을 씁니다(재시도를 0으로 끄는 설정은 지원하지 않습니다).
-
-키가 없을 때의 동작: `GMS_KEY`가 없으면 화면에 설정 안내가 나옵니다. 기준금리 조회(`ECOS_KEY`)가 실패해도 추천은 계속하고 그 Tool의 실패를 표시합니다. 실거래(`DATA_GO_KR_KEY`)나 대출 상품(`FSS_FINLIFE_KEY`) 조회가 안 되면 다시 시도해도 같으므로 재계획하지 않고 안내만 합니다. 키 값과 오류 상세는 화면·API 응답에 나타나지 않습니다.
-
-백엔드와 프론트엔드는 터미널 두 개에서 실행합니다.
+터미널 두 개에서 각각 실행합니다.
 
 ```sh
+# 터미널 1 · 프로젝트 루트에서 시작
 cd backend
 python -m uvicorn app.main:app --host 127.0.0.1 --port 8000
 ```
 
 ```sh
+# 터미널 2 · 프로젝트 루트에서 시작
 python -m http.server 5500 --bind 127.0.0.1 --directory frontend
 ```
 
-- 대화는 [로컬 웹 화면](http://127.0.0.1:5500/)을 열고, API는 [Swagger UI](http://127.0.0.1:8000/docs)에서 확인합니다.
-- API 키와 응답 형식은 `backend`에서 `python scripts/check_apis.py`로 확인할 수 있습니다(키 값은 출력하지 않습니다).
-- 테스트는 모두 오프라인으로 돌며 실제 키와 네트워크에 닿지 않습니다. `backend`에서 `python -m pytest -q`, 프로젝트 루트에서 `node --test "frontend/tests/*.test.js"`(또는 `frontend`에서 `node --test`)를 실행합니다.
+[웹 화면](http://127.0.0.1:5500/) · [Swagger UI](http://127.0.0.1:8000/docs) · [설정 상태](http://127.0.0.1:8000/api/health)
+
+외부 API 연결은 `backend`에서 `python scripts/check_apis.py`로 확인합니다. 인증값 자체는 출력하지 않습니다. 데이터 출처와 이용 조건, 호출 한도는 [Tool 정의서](docs/tool-spec.md)에 정리했습니다.
 
 ## 규정 색인 준비
 
-규정 검색(F3022)은 RegLens가 만든 색인이 있어야 실제로 동작합니다. JeonsePlanner와 RegLens를 같은 상위 폴더에 둡니다. 두 프로젝트는 같은 Chroma 색인과 임베딩 모델을 사용합니다. 아래 명령은 공용 Python 가상환경에서 상위 폴더를 기준으로 실행합니다.
+1. [RegLens](https://github.com/gitseon/RegLens)와 JeonsePlanner를 같은 상위 폴더에 두고, RegLens 안내에 따라 메타데이터 색인을 만듭니다. 기본 색인 경로는 `RegLens/data/chroma`입니다.
+2. 색인 경로를 바꿨거나 한글 경로 문제로 RegLens가 다른 경로에 생성했다면 `REGLENS_CHROMA_DIR`에 같은 절대 경로를 설정합니다. JeonsePlanner의 `EMBEDDING_MODEL`도 색인을 만들 때 쓴 모델과 맞춥니다.
+3. 현행 법령 본문을 추가하려면 `backend/.env`에 `LAW_OC`를 설정하고 프로젝트 루트에서 `python backend/scripts/seed_reglens.py`를 실행합니다. `--dry-run`으로 수집 계획을 확인할 수 있습니다.
 
-1. `JeonsePlanner/backend/requirements.txt`의 패키지를 설치하고 `JeonsePlanner/backend/.env`에 `GMS_KEY`를 설정합니다. 법령 본문을 수집하려면 법제처 Open API 인증값 `LAW_OC`도 설정합니다.
-2. RegLens의 메타데이터 색인을 처음 만들 때는 `RegLens/.env`에도 `GMS_KEY`를 설정하고 `python RegLens/scripts/index_meta.py`를 실행합니다.
-3. 색인 위치를 확인합니다. 기본 색인 경로는 `RegLens/data/chroma`입니다. 다만 **RegLens 폴더 경로에 한글이 있으면 RegLens가 색인을 `%LOCALAPPDATA%\reglens\chroma`에 만듭니다**(Chroma가 한글 경로에 인덱스를 저장하지 못하기 때문). 이 경우와 경로를 직접 바꾼 경우에는 두 프로젝트의 `REGLENS_CHROMA_DIR`에 같은 절대 경로를 설정합니다. RegLens에서 임베딩 설정을 바꿨다면 JeonsePlanner의 `EMBEDDING_MODEL`과 `GMS_BASE_URL`도 맞춥니다.
-4. `python JeonsePlanner/backend/scripts/seed_reglens.py`를 실행합니다(`--dry-run`으로 계획만 확인할 수 있습니다). 스크립트가 현재 본문 청크 수를 항목별로 표시합니다. 같은 색인에서 다시 실행하면 기존 청크를 재사용합니다.
+색인이 없으면 규정 질문에 준비 안내를 표시합니다. 전세 예산 추천은 별도의 외부 API로 실행합니다.
 
-메타데이터 색인이 없으면 규정 질문에 `NO_INDEX` 안내를 표시합니다. 본문을 찾지 못하면 검색된 항목의 목적·조문 제목 등 메타데이터로 답변 범위를 제한합니다.
+## 검증 결과
 
-## 구조
+| 항목 | 제출본 검증 |
+| --- | --- |
+| 자동 테스트 | 백엔드 **634개**, 프론트엔드 **56개** 통과 |
+| 금감원 대출 한도 추출 | 실데이터 옵션 80개 중 **30개 → 79개** |
+| 법령 검색 평가 | 동일 질문 20개의 상위 6건에서 예상 법령명 포함 **12/20 → 20/20**, 예상 핵심어 포함 **12/20 → 19/20** |
+| 재계획 성능 | 동일 입력의 재계획 2회 경로 **14.51초 → 8.92초**. 재계획 3회와 이상 진단을 포함한 경로는 **20.40초**로, 15초 목표를 후속 과제로 남겼습니다. |
 
-```
-backend/
-  app/
-    tools/           Tool 구현과 등록(molit, finlife, ecos, regulation, registry)
-    agent/           분석·계획·실행·판단·응답과 LangGraph 그래프
-    domain/          서울 25개 구 코드·인접 구, 금액 변환·표시
-    events/          이벤트 발행·구독(발행하는 쪽은 구독자를 모릅니다)
-    logging_agent/   로깅 Agent(수집·저장, 이상 징후 판정)
-    store/           SQLite 저장소(상담 일정, 실행 로그)
-    api/             FastAPI 라우터(chat, plans, logs, health)
-  scripts/           check_apis.py(API 확인), seed_reglens.py(규정 색인)
-  tests/             오프라인 테스트와 합성·실제 응답 샘플(fixtures)
-frontend/            HTML/CSS/JavaScript 화면 3개(백엔드 API만 호출)
-docs/                기획 검증, Agent 설계, Tool 정의, API 명세, 검증 결과
+법령 수치는 검색 결과에 기대 항목이 포함된 횟수입니다. 응답 시간은 동일 설정에서 측정한 단발 값입니다. 시나리오별 기록과 화면은 [검증 문서](docs/verification.md)에서 확인할 수 있습니다.
+
+자동 테스트는 외부 API 키 없이 실행할 수 있습니다.
+
+```sh
+# 백엔드 · backend 폴더에서 실행
+python -m pytest -q
 ```
 
-## 외부 API 출처와 이용 조건
+```sh
+# 프론트엔드 · 프로젝트 루트에서 실행
+node --test "frontend/tests/*.test.js"
+```
 
-| 출처 | 용도 | 이용 조건·호출 한도 |
-|---|---|---|
-| 국토교통부 아파트 전월세 실거래가(공공데이터포털 `RTMSDataSvcAptRent`) | 전세 후보와 보증금 | 포털 안내: 무료, 이용허락범위 제한 없음, 개발계정 트래픽 10,000(운영계정은 활용사례 등록 후 증설 신청) |
-| 금융감독원 금융상품한눈에(`rentHouseLoanProductsSearch`) | 전세자금대출 상품·금리·한도 | 개인 계정 일일 10,000건. 실시간 연동을 허용하며 제공 정보의 복제·저장·전송을 제한하므로 저장하지 않고, 상품 정보를 보여 주는 화면에는 약관 제9조 제4항에 따라 출처(금융상품통합비교공시시스템(금융감독원) 금융회사 상품정보)를 표시합니다. [공식 이용약관](https://finlife.fss.or.kr/finlife/api/finlifeApiKey/list.do?menuNo=700034) |
-| 한국은행 ECOS(`StatisticSearch`, 기준금리 `722Y001`) | 기준금리 | 출처 표시 및 인증키 관리 의무. 호출 한도는 3분 내 300회이며 넘으면 `ERROR-602`로 30분간 사용이 제한됩니다(한국은행 통계플랫폼팀 문의 답변). 대화 한 번에 1회 호출해 한도에 걸릴 일이 거의 없습니다. [ECOS 개발 명세와 하단 이용약관](https://ecos.bok.or.kr/api/#/DevGuide/DevSpeciflcation) |
-| 국가법령정보 공동활용(법제처) · RegLens | 대출 관련 법령·감독규정 본문과 색인 | 법령 본문 수집에는 승인된 `LAW_OC`가 필요합니다. 법령·고시·훈령은 저작권법 제7조에 따라 보호받지 않는 저작물이며 출처를 표시합니다. 정확한 약관과 `LAW_OC` 사용 규정은 [open.law.go.kr](https://open.law.go.kr/)에서 확인하세요 |
-| SSAFY GMS | LLM(Claude·OpenAI 모델)·임베딩 호출 | 호출량은 GMS 계정 한도를 따릅니다 |
+## 설계 문서
 
-각 Tool의 호출 방식과 실패 처리는 [Tool 정의](docs/tool-spec.md)에 있습니다.
-
-## 문서
-
-- [JeonsePlanner 요구사항 정의와 기획 검증](docs/planning.md#jeonseplanner-요구사항-정의)은 기능별 적용 범위와 확인 기준을 정리합니다. 과정에서 제공한 원본 정의서는 상위 `AICorePJT/requirements/`에 있습니다.
-- [기획 검증](docs/planning.md) · [Agent 설계](docs/agent-design.md) · [Tool 정의](docs/tool-spec.md) · [API 명세](docs/api-spec.md) · [검증 결과와 실행 샘플](docs/verification.md)
-- 실데이터 결과와 실행 로그, 외부 API 이용 조건, `LAW_OC` 본문 색인 확인 결과는 [검증 결과](docs/verification.md)에 기록했습니다.
-- [작성한 공식 셀프 체크리스트](docs/verification/self-checklist.xlsx)에 32개 항목의 결과와 증빙을 정리했습니다.
+| 문서 | 내용 |
+| --- | --- |
+| [기획 및 요구사항](docs/planning.md) | 지원 범위, 기능 ID, 확인 기준 |
+| [Agent 설계](docs/agent-design.md) | LangGraph 흐름, 제약 판단, 로그와 이상 진단 |
+| [Tool 정의](docs/tool-spec.md) | 외부 API, 입출력, 에러 처리 |
+| [API 명세](docs/api-spec.md) | 채팅, 일정, 로그, 설정 상태 API |
+| [검증 기록](docs/verification.md) | 화면, 실데이터 실행, 규정 검색 평가, 체크리스트 집계 |

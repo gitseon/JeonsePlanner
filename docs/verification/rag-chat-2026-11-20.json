@@ -1,0 +1,723 @@
+{
+  "mode": "live",
+  "cases": [
+    {
+      "q": "전세대출 중도상환수수료 규정 알려줘",
+      "status": 200,
+      "answer": {
+        "session_id": "rag-upgrade-1",
+        "text": "문서에는 **전세대출**을 직접 다루는 중도상환수수료 규정이 없습니다. 대출 일반에 적용되는 내용만 확인됩니다.\n\n- 대출 계약을 변경·해지하는 금융소비자에게, 기존 계약과 신규 계약의 유지기간을 합산해 3년이 넘었는데도 특정 사유를 이유로 중도상환수수료를 부과하는 행위는 금지 행위로 규정되어 있습니다 [근거 3].\n- 대출계약 체결·변경·해지 과정에서 소요되는 비용으로 인정되지 않는 비용을 부당하게 더해 중도상환수수료를 부과하는 행위도 금지 행위입니다 [근거 3].\n- 인정되는 대출계약비용은 ① 계약 변경·해지에 따른 자금운용 기회비용, ② 계약 체결·변경·해지 과정의 행정비용 및 모집비용 등 두 항목에 한정됩니다 [근거 3].\n\n다만 근거 3은 앞부분이 잘려 있어, 3년 기준이 적용되는 구체적 사유(법 제20조제1항제4호나목1)의 내용)와 수수료 상한은 문서에서 확인되지 않습니다. 실제 전세대출의 수수료 여부나 금액은 대출 계약서와 해당 금융기관에 확인하시기 바랍니다. 이 내용은 일반적인 규정 안내이며 개인 상황에 대한 법률 자문이 아닙니다.",
+        "recommendations": [],
+        "excluded": [],
+        "criteria": {},
+        "base_rate": null,
+        "evidence": [
+          {
+            "tool": "search_regulations",
+            "summary": "근거 6건 (full)"
+          }
+        ],
+        "data_notes": [],
+        "clarify": [],
+        "clarify_questions": [],
+        "stop_reason": null,
+        "error_notice": null,
+        "tool_errors": [],
+        "disclaimer": "이 결과는 공개된 실거래·금융상품 공시 정보로 계산한 참고 자료입니다. 실제 대출 가능 여부와 금리·한도는 금융회사 심사에 따라 달라지며, 금융 전문가의 상담을 대신하지 않습니다.",
+        "conditions": {
+          "gu": null,
+          "area_min_m2": null,
+          "apt_nm": null,
+          "repay_type": null,
+          "deposit_max_won": null,
+          "own_funds_won": null,
+          "monthly_cap_won": null
+        },
+        "steps": [
+          {
+            "seq": 1,
+            "type": "step_start",
+            "step": "analyze",
+            "tool": null,
+            "ok": null,
+            "error_code": null,
+            "elapsed_ms": null,
+            "round": 0
+          },
+          {
+            "seq": 2,
+            "type": "decision",
+            "step": "analyze",
+            "tool": null,
+            "ok": null,
+            "error_code": null,
+            "elapsed_ms": null,
+            "round": 0
+          },
+          {
+            "seq": 3,
+            "type": "step_end",
+            "step": "analyze",
+            "tool": null,
+            "ok": null,
+            "error_code": null,
+            "elapsed_ms": null,
+            "round": 0
+          },
+          {
+            "seq": 4,
+            "type": "step_start",
+            "step": "rag",
+            "tool": null,
+            "ok": null,
+            "error_code": null,
+            "elapsed_ms": null,
+            "round": 0
+          },
+          {
+            "seq": 5,
+            "type": "tool_call",
+            "step": "rag",
+            "tool": "search_regulations",
+            "ok": null,
+            "error_code": null,
+            "elapsed_ms": null,
+            "round": 0
+          },
+          {
+            "seq": 6,
+            "type": "tool_result",
+            "step": "rag",
+            "tool": "search_regulations",
+            "ok": true,
+            "error_code": null,
+            "elapsed_ms": 1572.9,
+            "round": 0
+          },
+          {
+            "seq": 7,
+            "type": "step_end",
+            "step": "rag",
+            "tool": null,
+            "ok": null,
+            "error_code": null,
+            "elapsed_ms": null,
+            "round": 0
+          },
+          {
+            "seq": 8,
+            "type": "step_start",
+            "step": "respond",
+            "tool": null,
+            "ok": null,
+            "error_code": null,
+            "elapsed_ms": null,
+            "round": 0
+          },
+          {
+            "seq": 9,
+            "type": "step_end",
+            "step": "respond",
+            "tool": null,
+            "ok": null,
+            "error_code": null,
+            "elapsed_ms": null,
+            "round": 0
+          }
+        ],
+        "replans": 0,
+        "intent": "regulation",
+        "error": null,
+        "sources": [
+          {
+            "number": 3,
+            "source_type": "법령 본문",
+            "title": "금융소비자 보호에 관한 감독규정 (2026-10-02 시행)",
+            "url": "https://www.law.go.kr/행정규칙/%EA%B8%88%EC%9C%B5%EC%86%8C%EB%B9%84%EC%9E%90%20%EB%B3%B4%ED%98%B8%EC%97%90%20%EA%B4%80%ED%95%9C%20%EA%B0%90%EB%8F%85%EA%B7%9C%EC%A0%95",
+            "articles": "제14조"
+          }
+        ]
+      },
+      "logs": [
+        {
+          "seq": 1,
+          "ts": "2026-11-20T17:42:18",
+          "type": "step_start",
+          "step": "analyze",
+          "payload": {}
+        },
+        {
+          "seq": 2,
+          "ts": "2026-11-20T17:42:20",
+          "type": "decision",
+          "step": "analyze",
+          "payload": {
+            "what": "intent",
+            "choice": "regulation",
+            "reason": "사용자가 전세대출의 중도상환수수료 규정을 문의했습니다. 대출 관련 규정·수수료 질문이므로 regulation으로 분류하고, 검색 질문을 question에 적었습니다. 사용자가 제시한 대출 조건은 없어 conditions는 비워 두었습니다.",
+            "by": "llm"
+          }
+        },
+        {
+          "seq": 3,
+          "ts": "2026-11-20T17:42:20",
+          "type": "step_end",
+          "step": "analyze",
+          "payload": {
+            "intent": "regulation",
+            "reason": "사용자가 전세대출의 중도상환수수료 규정을 문의했습니다. 대출 관련 규정·수수료 질문이므로 regulation으로 분류하고, 검색 질문을 question에 적었습니다. 사용자가 제시한 대출 조건은 없어 conditions는 비워 두었습니다.",
+            "conditions": {
+              "gu": null,
+              "area_min_m2": null,
+              "apt_nm": null,
+              "repay_type": null,
+              "deposit_max_won": null,
+              "own_funds_won": null,
+              "monthly_cap_won": null
+            },
+            "missing": []
+          }
+        },
+        {
+          "seq": 4,
+          "ts": "2026-11-20T17:42:20",
+          "type": "step_start",
+          "step": "rag",
+          "payload": {}
+        },
+        {
+          "seq": 5,
+          "ts": "2026-11-20T17:42:20",
+          "type": "tool_call",
+          "step": "rag",
+          "payload": {
+            "tool": "search_regulations",
+            "args": {
+              "question": "전세대출 중도상환수수료 규정"
+            },
+            "call_id": "85df6c20ed10",
+            "planned": true
+          }
+        },
+        {
+          "seq": 6,
+          "ts": "2026-11-20T17:42:21",
+          "type": "tool_result",
+          "step": "rag",
+          "payload": {
+            "tool": "search_regulations",
+            "call_id": "85df6c20ed10",
+            "ok": true,
+            "error_code": null,
+            "elapsed_ms": 1572.9,
+            "summary": "근거 6건 (full)"
+          }
+        },
+        {
+          "seq": 7,
+          "ts": "2026-11-20T17:42:30",
+          "type": "step_end",
+          "step": "rag",
+          "payload": {
+            "available": true,
+            "coverage": "full",
+            "cited_sources": 1
+          }
+        },
+        {
+          "seq": 8,
+          "ts": "2026-11-20T17:42:30",
+          "type": "step_start",
+          "step": "respond",
+          "payload": {}
+        },
+        {
+          "seq": 9,
+          "ts": "2026-11-20T17:42:30",
+          "type": "step_end",
+          "step": "respond",
+          "payload": {
+            "stop_reason": null,
+            "recommendations": 0
+          }
+        }
+      ]
+    },
+    {
+      "q": "전월세 계약갱신청구권은 몇 번 쓸 수 있나요?",
+      "status": 200,
+      "answer": {
+        "session_id": "rag-upgrade-2",
+        "text": "제공된 문서에서 확인되지 않습니다.\nⓘ 답변에 인용된 근거가 없습니다.",
+        "recommendations": [],
+        "excluded": [],
+        "criteria": {},
+        "base_rate": null,
+        "evidence": [
+          {
+            "tool": "search_regulations",
+            "summary": "근거 6건 (full)"
+          }
+        ],
+        "data_notes": [],
+        "clarify": [],
+        "clarify_questions": [],
+        "stop_reason": null,
+        "error_notice": null,
+        "tool_errors": [],
+        "disclaimer": "이 결과는 공개된 실거래·금융상품 공시 정보로 계산한 참고 자료입니다. 실제 대출 가능 여부와 금리·한도는 금융회사 심사에 따라 달라지며, 금융 전문가의 상담을 대신하지 않습니다.",
+        "conditions": {
+          "gu": null,
+          "area_min_m2": null,
+          "apt_nm": null,
+          "repay_type": null,
+          "deposit_max_won": null,
+          "own_funds_won": null,
+          "monthly_cap_won": null
+        },
+        "steps": [
+          {
+            "seq": 1,
+            "type": "step_start",
+            "step": "analyze",
+            "tool": null,
+            "ok": null,
+            "error_code": null,
+            "elapsed_ms": null,
+            "round": 0
+          },
+          {
+            "seq": 2,
+            "type": "decision",
+            "step": "analyze",
+            "tool": null,
+            "ok": null,
+            "error_code": null,
+            "elapsed_ms": null,
+            "round": 0
+          },
+          {
+            "seq": 3,
+            "type": "step_end",
+            "step": "analyze",
+            "tool": null,
+            "ok": null,
+            "error_code": null,
+            "elapsed_ms": null,
+            "round": 0
+          },
+          {
+            "seq": 4,
+            "type": "step_start",
+            "step": "rag",
+            "tool": null,
+            "ok": null,
+            "error_code": null,
+            "elapsed_ms": null,
+            "round": 0
+          },
+          {
+            "seq": 5,
+            "type": "tool_call",
+            "step": "rag",
+            "tool": "search_regulations",
+            "ok": null,
+            "error_code": null,
+            "elapsed_ms": null,
+            "round": 0
+          },
+          {
+            "seq": 6,
+            "type": "tool_result",
+            "step": "rag",
+            "tool": "search_regulations",
+            "ok": true,
+            "error_code": null,
+            "elapsed_ms": 1899.9,
+            "round": 0
+          },
+          {
+            "seq": 7,
+            "type": "step_end",
+            "step": "rag",
+            "tool": null,
+            "ok": null,
+            "error_code": null,
+            "elapsed_ms": null,
+            "round": 0
+          },
+          {
+            "seq": 8,
+            "type": "step_start",
+            "step": "respond",
+            "tool": null,
+            "ok": null,
+            "error_code": null,
+            "elapsed_ms": null,
+            "round": 0
+          },
+          {
+            "seq": 9,
+            "type": "step_end",
+            "step": "respond",
+            "tool": null,
+            "ok": null,
+            "error_code": null,
+            "elapsed_ms": null,
+            "round": 0
+          }
+        ],
+        "replans": 0,
+        "intent": "regulation",
+        "error": null,
+        "sources": []
+      },
+      "logs": [
+        {
+          "seq": 1,
+          "ts": "2026-11-20T17:42:30",
+          "type": "step_start",
+          "step": "analyze",
+          "payload": {}
+        },
+        {
+          "seq": 2,
+          "ts": "2026-11-20T17:42:31",
+          "type": "decision",
+          "step": "analyze",
+          "payload": {
+            "what": "intent",
+            "choice": "regulation",
+            "reason": "전월세 계약갱신청구권 행사 횟수에 대한 제도 질문이므로 regulation으로 분류. 사용자가 구체적 조건(금액, 지역, 평수 등)은 언급하지 않음.",
+            "by": "llm"
+          }
+        },
+        {
+          "seq": 3,
+          "ts": "2026-11-20T17:42:31",
+          "type": "step_end",
+          "step": "analyze",
+          "payload": {
+            "intent": "regulation",
+            "reason": "전월세 계약갱신청구권 행사 횟수에 대한 제도 질문이므로 regulation으로 분류. 사용자가 구체적 조건(금액, 지역, 평수 등)은 언급하지 않음.",
+            "conditions": {
+              "gu": null,
+              "area_min_m2": null,
+              "apt_nm": null,
+              "repay_type": null,
+              "deposit_max_won": null,
+              "own_funds_won": null,
+              "monthly_cap_won": null
+            },
+            "missing": []
+          }
+        },
+        {
+          "seq": 4,
+          "ts": "2026-11-20T17:42:31",
+          "type": "step_start",
+          "step": "rag",
+          "payload": {}
+        },
+        {
+          "seq": 5,
+          "ts": "2026-11-20T17:42:31",
+          "type": "tool_call",
+          "step": "rag",
+          "payload": {
+            "tool": "search_regulations",
+            "args": {
+              "question": "전월세 계약갱신청구권은 몇 번 행사할 수 있는가 (주택임대차보호법 제6조의3)"
+            },
+            "call_id": "3f6dd016f624",
+            "planned": true
+          }
+        },
+        {
+          "seq": 6,
+          "ts": "2026-11-20T17:42:33",
+          "type": "tool_result",
+          "step": "rag",
+          "payload": {
+            "tool": "search_regulations",
+            "call_id": "3f6dd016f624",
+            "ok": true,
+            "error_code": null,
+            "elapsed_ms": 1899.9,
+            "summary": "근거 6건 (full)"
+          }
+        },
+        {
+          "seq": 7,
+          "ts": "2026-11-20T17:42:34",
+          "type": "step_end",
+          "step": "rag",
+          "payload": {
+            "available": true,
+            "coverage": "full",
+            "cited_sources": 0
+          }
+        },
+        {
+          "seq": 8,
+          "ts": "2026-11-20T17:42:34",
+          "type": "step_start",
+          "step": "respond",
+          "payload": {}
+        },
+        {
+          "seq": 9,
+          "ts": "2026-11-20T17:42:34",
+          "type": "step_end",
+          "step": "respond",
+          "payload": {
+            "stop_reason": null,
+            "recommendations": 0
+          }
+        }
+      ]
+    },
+    {
+      "q": "금융소비자 보호에 관한 법률 제19조의 조문 제목은 무엇인가요?",
+      "status": 200,
+      "answer": {
+        "session_id": "rag-upgrade-3",
+        "text": "제19조의 조문 제목은 **설명의무**입니다. [근거 3]",
+        "recommendations": [],
+        "excluded": [],
+        "criteria": {},
+        "base_rate": null,
+        "evidence": [
+          {
+            "tool": "search_regulations",
+            "summary": "근거 6건 (full)"
+          }
+        ],
+        "data_notes": [],
+        "clarify": [],
+        "clarify_questions": [],
+        "stop_reason": null,
+        "error_notice": null,
+        "tool_errors": [],
+        "disclaimer": "이 결과는 공개된 실거래·금융상품 공시 정보로 계산한 참고 자료입니다. 실제 대출 가능 여부와 금리·한도는 금융회사 심사에 따라 달라지며, 금융 전문가의 상담을 대신하지 않습니다.",
+        "conditions": {
+          "gu": null,
+          "area_min_m2": null,
+          "apt_nm": null,
+          "repay_type": null,
+          "deposit_max_won": null,
+          "own_funds_won": null,
+          "monthly_cap_won": null
+        },
+        "steps": [
+          {
+            "seq": 1,
+            "type": "step_start",
+            "step": "analyze",
+            "tool": null,
+            "ok": null,
+            "error_code": null,
+            "elapsed_ms": null,
+            "round": 0
+          },
+          {
+            "seq": 2,
+            "type": "decision",
+            "step": "analyze",
+            "tool": null,
+            "ok": null,
+            "error_code": null,
+            "elapsed_ms": null,
+            "round": 0
+          },
+          {
+            "seq": 3,
+            "type": "step_end",
+            "step": "analyze",
+            "tool": null,
+            "ok": null,
+            "error_code": null,
+            "elapsed_ms": null,
+            "round": 0
+          },
+          {
+            "seq": 4,
+            "type": "step_start",
+            "step": "rag",
+            "tool": null,
+            "ok": null,
+            "error_code": null,
+            "elapsed_ms": null,
+            "round": 0
+          },
+          {
+            "seq": 5,
+            "type": "tool_call",
+            "step": "rag",
+            "tool": "search_regulations",
+            "ok": null,
+            "error_code": null,
+            "elapsed_ms": null,
+            "round": 0
+          },
+          {
+            "seq": 6,
+            "type": "tool_result",
+            "step": "rag",
+            "tool": "search_regulations",
+            "ok": true,
+            "error_code": null,
+            "elapsed_ms": 1626.9,
+            "round": 0
+          },
+          {
+            "seq": 7,
+            "type": "step_end",
+            "step": "rag",
+            "tool": null,
+            "ok": null,
+            "error_code": null,
+            "elapsed_ms": null,
+            "round": 0
+          },
+          {
+            "seq": 8,
+            "type": "step_start",
+            "step": "respond",
+            "tool": null,
+            "ok": null,
+            "error_code": null,
+            "elapsed_ms": null,
+            "round": 0
+          },
+          {
+            "seq": 9,
+            "type": "step_end",
+            "step": "respond",
+            "tool": null,
+            "ok": null,
+            "error_code": null,
+            "elapsed_ms": null,
+            "round": 0
+          }
+        ],
+        "replans": 0,
+        "intent": "regulation",
+        "error": null,
+        "sources": [
+          {
+            "number": 3,
+            "source_type": "법령 본문",
+            "title": "금융소비자 보호에 관한 법률 (2026-01-02 시행)",
+            "url": "https://www.law.go.kr/법령/%EA%B8%88%EC%9C%B5%EC%86%8C%EB%B9%84%EC%9E%90%20%EB%B3%B4%ED%98%B8%EC%97%90%20%EA%B4%80%ED%95%9C%20%EB%B2%95%EB%A5%A0",
+            "articles": "제19조"
+          }
+        ]
+      },
+      "logs": [
+        {
+          "seq": 1,
+          "ts": "2026-11-20T17:42:34",
+          "type": "step_start",
+          "step": "analyze",
+          "payload": {}
+        },
+        {
+          "seq": 2,
+          "ts": "2026-11-20T17:42:35",
+          "type": "decision",
+          "step": "analyze",
+          "payload": {
+            "what": "intent",
+            "choice": "regulation",
+            "reason": "사용자가 금융소비자 보호에 관한 법률 제19조의 조문 제목을 묻고 있어 법령·규정에 대한 질문이므로 regulation으로 분류합니다. 대출 조건은 언급되지 않았습니다.",
+            "by": "llm"
+          }
+        },
+        {
+          "seq": 3,
+          "ts": "2026-11-20T17:42:35",
+          "type": "step_end",
+          "step": "analyze",
+          "payload": {
+            "intent": "regulation",
+            "reason": "사용자가 금융소비자 보호에 관한 법률 제19조의 조문 제목을 묻고 있어 법령·규정에 대한 질문이므로 regulation으로 분류합니다. 대출 조건은 언급되지 않았습니다.",
+            "conditions": {
+              "gu": null,
+              "area_min_m2": null,
+              "apt_nm": null,
+              "repay_type": null,
+              "deposit_max_won": null,
+              "own_funds_won": null,
+              "monthly_cap_won": null
+            },
+            "missing": []
+          }
+        },
+        {
+          "seq": 4,
+          "ts": "2026-11-20T17:42:35",
+          "type": "step_start",
+          "step": "rag",
+          "payload": {}
+        },
+        {
+          "seq": 5,
+          "ts": "2026-11-20T17:42:35",
+          "type": "tool_call",
+          "step": "rag",
+          "payload": {
+            "tool": "search_regulations",
+            "args": {
+              "question": "금융소비자 보호에 관한 법률 제19조 조문 제목"
+            },
+            "call_id": "e10952781abb",
+            "planned": true
+          }
+        },
+        {
+          "seq": 6,
+          "ts": "2026-11-20T17:42:37",
+          "type": "tool_result",
+          "step": "rag",
+          "payload": {
+            "tool": "search_regulations",
+            "call_id": "e10952781abb",
+            "ok": true,
+            "error_code": null,
+            "elapsed_ms": 1626.9,
+            "summary": "근거 6건 (full)"
+          }
+        },
+        {
+          "seq": 7,
+          "ts": "2026-11-20T17:42:38",
+          "type": "step_end",
+          "step": "rag",
+          "payload": {
+            "available": true,
+            "coverage": "full",
+            "cited_sources": 1
+          }
+        },
+        {
+          "seq": 8,
+          "ts": "2026-11-20T17:42:38",
+          "type": "step_start",
+          "step": "respond",
+          "payload": {}
+        },
+        {
+          "seq": 9,
+          "ts": "2026-11-20T17:42:38",
+          "type": "step_end",
+          "step": "respond",
+          "payload": {
+            "stop_reason": null,
+            "recommendations": 0
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -395,21 +395,50 @@ def test_full_coverage_sources_from_docs(seeded):
     assert sources[0]["url"].startswith("https://www.law.go.kr/") or sources[0]["url"].startswith("https://ko.wikipedia.org/")
 
 
-def test_filter_keeps_only_current_docs_of_selected_items(seeded):
+def test_filter_keeps_only_current_docs(seeded):
+    # 본문은 항목을 가리지 않고 전체에서 찾되, 현행 버전만 쓴다
     texts = [s["text"] for s in search()["data"]["sources"]]
-    assert len(texts) == 3
-    assert any(t.startswith("제46조 청약철회") for t in texts)                 # 선택 항목의 현행 자기 본문
+    assert len(texts) == 4
+    assert any(t.startswith("제46조 청약철회") for t in texts)                 # 현행 자기 본문
     assert any("위키백과 설명" in t for t in texts)                            # 자기 본문이 아닌 현행 문서
-    assert any("제28조의2" in t for t in texts)                                # 다른 선택 항목의 본문
+    assert any("제28조의2" in t for t in texts)                                # 다른 항목의 현행 본문
+    assert any("상법 본문" in t for t in texts)                                # 메타 상위가 아니어도 본문이 맞으면 나온다
     assert not any("구버전" in t for t in texts)                               # 자기 본문의 지난 버전
     assert not any("과거 버전" in t for t in texts)                            # 자기 본문이 아닌 지난 버전
-    assert not any("상법 본문" in t for t in texts)                            # 선택되지 않은 항목
 
 
-def test_selects_three_most_similar_items(seeded):
-    # 질문이 상법 문서와 단어를 공유해도 메타데이터 상위 3개 항목(상법 제외)만 범위가 된다
-    titles = {s["title"] for s in search()["data"]["sources"]}
-    assert "상법" not in titles
+def test_docs_are_found_even_when_the_meta_top_items_are_unrelated(tmp_path, monkeypatch):
+    """회귀: 질문과 비슷한 항목 3개를 먼저 고른 뒤 그 안에서만 본문을 찾던 방식은, 고른 항목이 엉뚱하면(색인하지 않은
+    법령이 뽑히면) 본문 검색이 통째로 건너뛰어져 meta_only 가 됐다. 이제는 본문 전체에서 바로 찾는다."""
+    question = "중도상환수수료 부과 기준"
+    meta = [meta_row(f"law:00000{n}", f"무관한법{n}", f"명칭: 무관한법{n} 목적: {question} {question}") for n in (1, 2, 3)]
+    meta.append(meta_row("adm:21829", "은행업감독규정", "명칭: 은행업감독규정 목적: 감독"))        # 메타 유사도는 가장 낮다
+    docs = [doc_row("adm:21829", "l21829@20250601", 0, "제28조의2 중도상환수수료 부과 기준 은행은 수수료를 산정한다.",
+                    title="은행업감독규정 (2025-06-01 시행)", articles="제28조의2", is_self_body=True)]
+    path = build_index(tmp_path / "unrelated-meta", meta=meta, docs=docs)
+    monkeypatch.setenv("REGLENS_CHROMA_DIR", str(path))
+
+    r = search(question)
+    assert r["data"]["coverage"] == "full"
+    assert [s["articles"] for s in r["data"]["sources"]] == ["제28조의2"]
+
+
+def test_full_results_do_not_query_metadata(seeded, monkeypatch):
+    original = regulation._collection
+
+    class MetaCollection:
+        def __init__(self, collection):
+            self.count = collection.count
+
+        def query(self, **kwargs):
+            pytest.fail("본문으로 답할 수 있으면 메타데이터를 검색하지 않는다")
+
+    def get_collection(client, name):
+        collection = original(client, name)
+        return MetaCollection(collection) if name == regulation.META_COLLECTION else collection
+
+    monkeypatch.setattr(regulation, "_collection", get_collection)
+    assert search()["data"]["coverage"] == "full"
 
 
 def test_meta_only_when_docs_collection_missing(tmp_path, monkeypatch):
@@ -425,8 +454,8 @@ def test_meta_only_when_docs_collection_missing(tmp_path, monkeypatch):
         assert s["text"].startswith("명칭:")
 
 
-def test_meta_only_when_no_current_doc_for_selected_items(tmp_path, monkeypatch):
-    docs = [d for d in DOCS if d[2]["item_id"] == "law:000001"] + [d for d in DOCS if d[2]["historical"]]
+def test_meta_only_when_no_current_docs_exist(tmp_path, monkeypatch):
+    docs = [d for d in DOCS if d[2]["historical"]]                   # 지난 버전만 있다
     path = build_index(tmp_path / "nodocs", docs=docs)
     monkeypatch.setenv("REGLENS_CHROMA_DIR", str(path))
     r = search()

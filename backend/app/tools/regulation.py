@@ -2,8 +2,7 @@
 
 - RegLens 코드는 import 하지 않는다. 컬렉션 이름·메타데이터 필드·검색 범위 규칙만 같게 맞춘다
   (reglens_meta: 항목 메타데이터 1건=청크 1개, reglens_docs: 법령·위키 본문 청크).
-- 흐름: ① 질문과 비슷한 항목 3개(메타데이터) → ② 그 항목들의 현행 문서에서 Top-k. 문서가 하나도 없으면
-  메타데이터 청크만 근거로 돌려주고 coverage="meta_only" 로 알린다.
+- 전체 색인에서 현행 본문을 먼저 검색한다. 사용할 본문이 없으면 메타데이터 상위 3개를 반환하고 coverage="meta_only"로 알린다.
 - 읽기 전용: 폴더·컬렉션을 만들지 않는다(없으면 NO_INDEX). 임베딩은 색인과 같은 모델·게이트웨이를 쓴다.
 - 오류 메시지에는 경로·키·예외 원문을 싣지 않는다(로그에는 예외 종류만).
 """
@@ -127,12 +126,6 @@ def index_ready(path: Path | str) -> bool:
         return False
 
 
-def docs_where(item_ids: list[str]) -> dict:
-    """선택한 항목의 현행 문서만. 항목 자기 본문의 지난 버전(historical)과 다른 항목의 문서는 섞지 않는다."""
-    scope = {"item_id": {"$eq": item_ids[0]}} if len(item_ids) == 1 else {"item_id": {"$in": item_ids}}
-    return {"$and": [scope, {"historical": {"$eq": False}}]}
-
-
 def _rows(result: dict) -> list[tuple[str, str, dict]]:
     """chroma query 결과(질문 1개) → [(id, 본문, 메타데이터)]."""
     ids = (result.get("ids") or [[]])[0]
@@ -180,14 +173,10 @@ def search_regulations(question: str, k: int = DEFAULT_K, *, embeddings=None, ch
             vector = embeddings.embed_query(q)           # 느린 외부 호출: 읽기 잠금 밖
 
             with _chroma_read_lock:
-                meta_rows = _rows(meta_col.query(query_embeddings=[vector], n_results=META_ITEMS,
-                                                 include=["documents", "metadatas"]))
-                item_ids = list(dict.fromkeys(str(m.get("item_id") or i) for i, _, m in meta_rows))
-
                 found = None
                 docs_col = _collection(client, DOCS_COLLECTION)
-                if docs_col is not None and item_ids and docs_col.count() > 0:
-                    found = docs_col.query(query_embeddings=[vector], n_results=k, where=docs_where(item_ids),
+                if docs_col is not None and docs_col.count() > 0:
+                    found = docs_col.query(query_embeddings=[vector], n_results=k, where={"historical": {"$eq": False}},
                                            include=["documents", "metadatas"])
             doc_sources: list[dict] = []
             seen: set[str] = set()
@@ -199,6 +188,9 @@ def search_regulations(question: str, k: int = DEFAULT_K, *, embeddings=None, ch
                 doc_sources.append(_source(len(doc_sources) + 1, meta, text))
             if doc_sources:
                 return ok({"coverage": "full", "sources": doc_sources})
+            with _chroma_read_lock:
+                meta_rows = _rows(meta_col.query(query_embeddings=[vector], n_results=META_ITEMS,
+                                                 include=["documents", "metadatas"]))
             return ok({"coverage": "meta_only",
                        "sources": [_source(n, m, t, "항목 메타데이터") for n, (_, t, m) in enumerate(meta_rows, 1)]})
     except Exception as e:  # noqa: BLE001 - 어떤 실패도 Tool 계약(ok/fail)으로. 원문은 싣지 않는다
