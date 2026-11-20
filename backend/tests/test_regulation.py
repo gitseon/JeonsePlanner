@@ -4,7 +4,7 @@ import logging
 import re
 import socket
 from concurrent.futures import ThreadPoolExecutor
-from threading import Barrier
+from threading import Barrier, Event, Thread
 
 import pytest
 from langchain_core.embeddings import Embeddings
@@ -124,17 +124,215 @@ def search(question=QUESTION, k=6, **kw):
     return search_regulations(question, k, **kw)
 
 
+def assert_registry_empty():
+    assert regulation._shared_clients == {}
+
+
 def test_concurrent_searches_can_open_the_same_index(seeded):
-    requests = Barrier(4)
+    threads, rounds = 8, 5
+    start = Barrier(threads)
 
     def lookup(_):
-        requests.wait(timeout=10)
-        return search(chroma_dir=seeded)
+        out = []
+        for _ in range(rounds):
+            start.wait(timeout=30)          # 매 회차마다 8개가 동시에 열고 닫는다
+            out.append(search(chroma_dir=seeded))
+        return out
 
-    with ThreadPoolExecutor(max_workers=4) as pool:
-        results = list(pool.map(lookup, range(4)))
+    with ThreadPoolExecutor(max_workers=threads) as pool:
+        batches = list(pool.map(lookup, range(threads)))
 
-    assert all(result["ok"] and result["data"]["coverage"] == "full" for result in results)
+    results = [r for batch in batches for r in batch]
+    assert len(results) == threads * rounds
+    assert all(r["ok"] and r["data"]["coverage"] == "full" for r in results)
+    assert_registry_empty()
+
+
+class BlockingEmbeddings(FakeEmbeddings):
+    """embed_query 에서 멈춰 선다: entered 는 '질의 도중', release 가 와야 계속한다."""
+
+    def __init__(self):
+        super().__init__()
+        self.entered = Event()
+        self.release = Event()
+
+    def embed_query(self, text):
+        self.entered.set()
+        assert self.release.wait(timeout=30)
+        return super().embed_query(text)
+
+
+@pytest.fixture
+def client_spy(monkeypatch):
+    """open_client 호출과 close() 호출을 센다(진짜 Chroma 클라이언트는 그대로 쓴다)."""
+    spy = {"opened": 0, "closed": 0}
+    real_open = regulation.open_client
+
+    def counting_open(path):
+        client = real_open(path)
+        real_close = client.close
+        spy["opened"] += 1
+
+        def counting_close():
+            spy["closed"] += 1
+            real_close()
+
+        client.close = counting_close
+        return client
+
+    monkeypatch.setattr(regulation, "open_client", counting_open)
+    return spy
+
+
+def test_search_survives_another_search_finishing_mid_query(seeded, client_spy):
+    """A 가 끝나(반납해)도 B 는 같은 색인을 쓰는 중이다: 클라이언트는 하나만 열려 있고, B 가 끝날 때 비로소 닫힌다.
+
+    (호출마다 열고 닫던 설계에서는 A 가 자기 클라이언트를 따로 열어 닫았다 — opened == 2, 마지막 사용자 개념이 없었다.)"""
+    blocking = BlockingEmbeddings()
+    box = {}
+    worker = Thread(target=lambda: box.setdefault("b", search(chroma_dir=seeded, embeddings=blocking)))
+    worker.start()
+    try:
+        assert blocking.entered.wait(timeout=30)           # B 는 클라이언트를 잡은 채 질의 도중
+        a = search(chroma_dir=seeded)                       # A 가 처음부터 끝까지 끝낸다(반납 포함)
+        assert a["ok"] and a["data"]["coverage"] == "full"
+        assert client_spy == {"opened": 1, "closed": 0}     # B 의 클라이언트를 공유했고, A 는 닫지 않았다
+        assert [entry[1] for entry in regulation._shared_clients.values()] == [1]   # B 가 아직 쥐고 있다
+    finally:
+        blocking.release.set()
+        worker.join(timeout=30)
+    assert not worker.is_alive()
+    assert box["b"]["ok"] is True and box["b"]["data"]["coverage"] == "full"
+    assert len(box["b"]["data"]["sources"]) == len(a["data"]["sources"]) > 0
+    assert client_spy == {"opened": 1, "closed": 1}         # 마지막 사용자가 닫았다
+    assert_registry_empty()
+
+
+def test_index_ready_and_searches_run_together_without_errors(seeded):
+    threads, rounds = 8, 4
+    start = Barrier(threads)
+
+    def work(n):
+        out = []
+        for _ in range(rounds):
+            start.wait(timeout=30)
+            out.append(regulation.index_ready(seeded) if n % 2 else search(chroma_dir=seeded))
+        return out
+
+    with ThreadPoolExecutor(max_workers=threads) as pool:
+        batches = list(pool.map(work, range(threads)))
+
+    for n, batch in enumerate(batches):
+        assert len(batch) == rounds
+        if n % 2:
+            assert batch == [True] * rounds
+        else:
+            assert all(r["ok"] and r["data"]["coverage"] == "full" for r in batch)
+    assert_registry_empty()
+
+
+def test_index_ready_survives_a_search_finishing_mid_query(seeded):
+    blocking = BlockingEmbeddings()
+    box = {}
+    worker = Thread(target=lambda: box.setdefault("b", search(chroma_dir=seeded, embeddings=blocking)))
+    worker.start()
+    try:
+        assert blocking.entered.wait(timeout=30)
+        assert regulation.index_ready(seeded) is True       # 반납해도 검색 B 의 클라이언트는 열려 있다
+    finally:
+        blocking.release.set()
+        worker.join(timeout=30)
+    assert box["b"]["ok"] is True and box["b"]["data"]["coverage"] == "full"
+    assert_registry_empty()
+
+
+# ---------- 공유 클라이언트(참조 계수) ----------
+
+class FakeClient:
+    def __init__(self):
+        self.closed = 0
+
+    def close(self):
+        self.closed += 1
+
+
+@pytest.fixture
+def fake_open(monkeypatch):
+    opened: list[FakeClient] = []
+
+    def fake(path):
+        client = FakeClient()
+        opened.append(client)
+        return client
+
+    monkeypatch.setattr(regulation, "open_client", fake)
+    return opened
+
+
+def test_shared_client_is_shared_and_closed_by_last_release(tmp_path, fake_open):
+    with regulation._shared_client(tmp_path) as first:
+        with regulation._shared_client(tmp_path) as second:
+            assert second is first and len(fake_open) == 1
+            assert list(regulation._shared_clients.values())[0][1] == 2
+        assert first.closed == 0                               # 하나만 반납: 아직 열려 있다
+        assert list(regulation._shared_clients.values())[0][1] == 1
+    assert first.closed == 1
+    assert_registry_empty()
+    with regulation._shared_client(tmp_path) as third:         # 다 닫힌 뒤에는 새로 연다
+        assert third is not first and len(fake_open) == 2
+    assert third.closed == 1 and first.closed == 1
+    assert_registry_empty()
+
+
+def test_shared_client_normalizes_path_spellings(tmp_path, fake_open):
+    (tmp_path / "idx").mkdir()
+    plain = tmp_path / "idx"
+    roundabout = tmp_path / "idx" / ".." / "idx"
+    with regulation._shared_client(plain) as a, regulation._shared_client(str(roundabout)) as b:
+        assert a is b and len(fake_open) == 1
+        assert list(regulation._shared_clients) == [plain.resolve()]
+    assert a.closed == 1
+    assert_registry_empty()
+
+
+def test_shared_client_distinct_paths_get_distinct_clients(tmp_path, fake_open):
+    with regulation._shared_client(tmp_path / "x") as a, regulation._shared_client(tmp_path / "y") as b:
+        assert a is not b and len(regulation._shared_clients) == 2
+    assert (a.closed, b.closed) == (1, 1)
+    assert_registry_empty()
+
+
+def test_shared_client_releases_when_body_raises(tmp_path, fake_open):
+    with pytest.raises(RuntimeError, match="boom"):
+        with regulation._shared_client(tmp_path) as client:
+            raise RuntimeError("boom")
+    assert client.closed == 1
+    assert_registry_empty()
+
+
+def test_shared_client_registers_nothing_when_open_fails(tmp_path, monkeypatch):
+    def broken(path):
+        raise OSError("cannot open")
+
+    monkeypatch.setattr(regulation, "open_client", broken)
+    with pytest.raises(OSError):
+        with regulation._shared_client(tmp_path):
+            pytest.fail("must not enter the body")
+    assert_registry_empty()
+
+
+def test_shared_client_close_failure_still_empties_registry(tmp_path, fake_open):
+    with regulation._shared_client(tmp_path) as client:
+        client.close = lambda: (_ for _ in ()).throw(RuntimeError("close failed"))
+    assert_registry_empty()
+
+
+def test_search_and_index_ready_leave_registry_empty_on_every_outcome(seeded, tmp_path):
+    assert search(chroma_dir=seeded)["ok"] is True
+    assert regulation.index_ready(seeded) is True
+    boom = search(chroma_dir=seeded, embeddings=type("E", (), {"embed_query": lambda self, t: 1 / 0})())
+    assert boom["error"]["code"] == "UPSTREAM_ERROR"
+    assert_registry_empty()
 
 
 # ---------- NO_INDEX ----------

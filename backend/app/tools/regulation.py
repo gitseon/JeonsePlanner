@@ -8,6 +8,7 @@
 - 오류 메시지에는 경로·키·예외 원문을 싣지 않는다(로그에는 예외 종류만).
 """
 import logging
+from contextlib import contextmanager
 from pathlib import Path
 from threading import Lock
 
@@ -20,6 +21,12 @@ from app.tools.base import ErrorCode, Tool, fail, ok
 
 logger = logging.getLogger(__name__)
 _client_lifecycle_lock = Lock()  # Chroma의 프로세스 공유 시스템 초기화와 종료가 겹치지 않게 한다.
+_shared_clients: dict[Path, list] = {}   # 정규화한 경로 -> [client, 사용 중인 호출 수]. 읽기 경로 전용(색인 쪽은 open_client 를 직접 쓴다)
+_shared_clients_lock = Lock()            # 레지스트리를 지킨다. 획득·반납 때만 잡고, 질의하는 동안은 잡지 않는다.
+# 같은 색인에 대한 Chroma 읽기(컬렉션 조회·count·query)를 한 번에 하나씩 한다. 막 열린 시스템에서 첫 질의들이 동시에
+# HNSW 세그먼트를 읽으면 서로 간섭해 "Error creating hnsw segment reader: Nothing found on disk"(InternalError)가
+# 간헐적으로 난다. 질의는 밀리초 단위라 직렬화 비용이 작고, 느린 임베딩 호출은 이 잠금 밖에서 한다.
+_chroma_read_lock = Lock()
 
 META_COLLECTION = "reglens_meta"
 DOCS_COLLECTION = "reglens_docs"
@@ -39,6 +46,34 @@ def open_client(path: Path | str):
     """읽기·색인 공용 클라이언트. 텔레메트리(외부 전송)는 끈다."""
     with _client_lifecycle_lock:
         return PersistentClient(path=str(path), settings=ChromaSettings(anonymized_telemetry=False))
+
+
+@contextmanager
+def _shared_client(path: Path | str):
+    """경로별로 클라이언트 하나를 호출들이 나눠 쓰고(참조 계수), 마지막 사용자가 반납할 때만 닫는다.
+
+    Chroma 는 같은 경로의 클라이언트들이 내부 시스템을 공유해서, 한 호출이 close() 하면 다른 호출의 질의가 끊긴다.
+    닫기도 레지스트리 잠금 안에서 해서, 동시에 들어온 호출은 아직 열린 클라이언트를 받거나 닫힌 뒤 새로 연다."""
+    key = Path(path).resolve()
+    with _shared_clients_lock:
+        entry = _shared_clients.get(key)
+        if entry is None:
+            entry = [open_client(key), 0]       # 열기에 실패하면 등록하지 않는다
+            _shared_clients[key] = entry
+        entry[1] += 1
+        client = entry[0]
+    try:
+        yield client
+    finally:
+        with _shared_clients_lock:
+            entry[1] -= 1
+            if entry[1] == 0:
+                _shared_clients.pop(key, None)
+                try:
+                    with _client_lifecycle_lock:
+                        client.close()
+                except Exception:  # noqa: BLE001 - 닫기 실패는 결과에 영향이 없다
+                    pass
 
 
 def _build_embeddings(settings: Settings):
@@ -83,21 +118,13 @@ def index_ready(path: Path | str) -> bool:
     path = Path(path)
     if not _has_index_files(path):
         return False
-    client = None
     try:
-        client = open_client(path)
-        meta_col = _collection(client, META_COLLECTION)
-        return meta_col is not None and meta_col.count() > 0
+        with _shared_client(path) as client, _chroma_read_lock:
+            meta_col = _collection(client, META_COLLECTION)
+            return meta_col is not None and meta_col.count() > 0
     except Exception as e:  # noqa: BLE001 - 깨진 색인도 '준비 안 됨'
         logger.warning("index_ready failed: %s", type(e).__name__)
         return False
-    finally:
-        if client is not None:
-            try:
-                with _client_lifecycle_lock:
-                    client.close()
-            except Exception:  # noqa: BLE001
-                pass
 
 
 def docs_where(item_ids: list[str]) -> dict:
@@ -140,47 +167,42 @@ def search_regulations(question: str, k: int = DEFAULT_K, *, embeddings=None, ch
     if not _has_index_files(path):
         return fail(ErrorCode.NO_INDEX, NO_INDEX_MESSAGE)
 
-    client = None
     try:
-        client = open_client(path)
-        meta_col = _collection(client, META_COLLECTION)
-        if meta_col is None or meta_col.count() == 0:
-            return fail(ErrorCode.NO_INDEX, NO_INDEX_MESSAGE)
-        if embeddings is None:
-            if not settings.gms_key:
-                return fail(ErrorCode.INVALID_KEY, KEY_MESSAGE)
-            embeddings = _build_embeddings(settings)
-        vector = embeddings.embed_query(q)
+        with _shared_client(path) as client:
+            with _chroma_read_lock:
+                meta_col = _collection(client, META_COLLECTION)
+                if meta_col is None or meta_col.count() == 0:
+                    return fail(ErrorCode.NO_INDEX, NO_INDEX_MESSAGE)
+            if embeddings is None:
+                if not settings.gms_key:
+                    return fail(ErrorCode.INVALID_KEY, KEY_MESSAGE)
+                embeddings = _build_embeddings(settings)
+            vector = embeddings.embed_query(q)           # 느린 외부 호출: 읽기 잠금 밖
 
-        meta_rows = _rows(meta_col.query(query_embeddings=[vector], n_results=META_ITEMS,
-                                         include=["documents", "metadatas"]))
-        item_ids = list(dict.fromkeys(str(m.get("item_id") or i) for i, _, m in meta_rows))
+            with _chroma_read_lock:
+                meta_rows = _rows(meta_col.query(query_embeddings=[vector], n_results=META_ITEMS,
+                                                 include=["documents", "metadatas"]))
+                item_ids = list(dict.fromkeys(str(m.get("item_id") or i) for i, _, m in meta_rows))
 
-        doc_sources: list[dict] = []
-        docs_col = _collection(client, DOCS_COLLECTION)
-        if docs_col is not None and item_ids and docs_col.count() > 0:
+                found = None
+                docs_col = _collection(client, DOCS_COLLECTION)
+                if docs_col is not None and item_ids and docs_col.count() > 0:
+                    found = docs_col.query(query_embeddings=[vector], n_results=k, where=docs_where(item_ids),
+                                           include=["documents", "metadatas"])
+            doc_sources: list[dict] = []
             seen: set[str] = set()
-            found = docs_col.query(query_embeddings=[vector], n_results=k, where=docs_where(item_ids),
-                                   include=["documents", "metadatas"])
-            for _, text, meta in _rows(found):
+            for _, text, meta in _rows(found) if found is not None else []:
                 key = " ".join(text.split())
                 if not key or key in seen:
                     continue
                 seen.add(key)
                 doc_sources.append(_source(len(doc_sources) + 1, meta, text))
-        if doc_sources:
-            return ok({"coverage": "full", "sources": doc_sources})
-        return ok({"coverage": "meta_only",
-                   "sources": [_source(n, m, t, "항목 메타데이터") for n, (_, t, m) in enumerate(meta_rows, 1)]})
+            if doc_sources:
+                return ok({"coverage": "full", "sources": doc_sources})
+            return ok({"coverage": "meta_only",
+                       "sources": [_source(n, m, t, "항목 메타데이터") for n, (_, t, m) in enumerate(meta_rows, 1)]})
     except Exception as e:  # noqa: BLE001 - 어떤 실패도 Tool 계약(ok/fail)으로. 원문은 싣지 않는다
         return _upstream(e)
-    finally:
-        if client is not None:
-            try:
-                with _client_lifecycle_lock:
-                    client.close()
-            except Exception:  # noqa: BLE001 - 닫기 실패는 결과에 영향이 없다
-                pass
 
 
 def _search_entry(question: str, k: int = DEFAULT_K) -> dict:
