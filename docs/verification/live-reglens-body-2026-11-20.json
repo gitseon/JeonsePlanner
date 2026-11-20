@@ -1,0 +1,723 @@
+{
+  "mode": "live",
+  "cases": [
+    {
+      "request": "금융소비자 보호에 관한 법률 제19조의 조문 제목과 제1항에 열거된 설명 대상을 알려줘",
+      "status": 200,
+      "answer": {
+        "session_id": "law-verify-1",
+        "text": "**제19조의 제목은 '설명의무'입니다.** [근거 1]\n\n제1항에 따르면 금융상품판매업자등은 일반금융소비자에게 계약 체결을 권유하는 경우와 일반금융소비자가 설명을 요청하는 경우에 금융상품에 관한 중요한 사항을 이해할 수 있도록 설명해야 합니다. [근거 1]\n\n설명 대상 금융상품별 사항은 다음과 같습니다. [근거 1]\n\n- **가. 보장성 상품**\n  1) 보장성 상품의 내용\n  2) 보험료(공제료 포함)\n  3) 보험금(공제금 포함) 지급제한 사유 및 지급절차\n  4) 위험보장의 범위\n  5) 그 밖에 위험보장 기간 등 대통령령으로 정하는 중요한 사항\n- **나. 투자성 상품**\n  1) 투자성 상품의 내용\n  2) 투자에 따른 위험\n  3) 대통령령으로 정하는 경우 금융상품직접판매업자가 정하는 위험등급\n  4) 금소비자가 부담해야 하는 수수료 등 대통령령으로 정하는 중요한 사항\n- **다. 예금성 상품**\n  1) 예금성 상품의 내용\n  2) 이자율, 수익률 등 대통령령으로 정하는 중요한 사항\n\n다만 제공된 발췌에는 대출성 상품에 대한 설명 대상은 포함되어 있지 않습니다. [근거 1]",
+        "recommendations": [],
+        "excluded": [],
+        "criteria": {},
+        "base_rate": null,
+        "evidence": [
+          {
+            "tool": "search_regulations",
+            "summary": "근거 6건 (full)"
+          }
+        ],
+        "data_notes": [],
+        "clarify": [],
+        "clarify_questions": [],
+        "stop_reason": null,
+        "error_notice": null,
+        "tool_errors": [],
+        "disclaimer": "이 결과는 공개된 실거래·금융상품 공시 정보로 계산한 참고 자료입니다. 실제 대출 가능 여부와 금리·한도는 금융회사 심사에 따라 달라지며, 금융 전문가의 상담을 대신하지 않습니다.",
+        "conditions": {
+          "gu": null,
+          "area_min_m2": null,
+          "apt_nm": null,
+          "repay_type": null,
+          "deposit_max_won": null,
+          "own_funds_won": null,
+          "monthly_cap_won": null
+        },
+        "steps": [
+          {
+            "seq": 1,
+            "type": "step_start",
+            "step": "analyze",
+            "tool": null,
+            "ok": null,
+            "error_code": null,
+            "elapsed_ms": null,
+            "round": 0
+          },
+          {
+            "seq": 2,
+            "type": "decision",
+            "step": "analyze",
+            "tool": null,
+            "ok": null,
+            "error_code": null,
+            "elapsed_ms": null,
+            "round": 0
+          },
+          {
+            "seq": 3,
+            "type": "step_end",
+            "step": "analyze",
+            "tool": null,
+            "ok": null,
+            "error_code": null,
+            "elapsed_ms": null,
+            "round": 0
+          },
+          {
+            "seq": 4,
+            "type": "step_start",
+            "step": "rag",
+            "tool": null,
+            "ok": null,
+            "error_code": null,
+            "elapsed_ms": null,
+            "round": 0
+          },
+          {
+            "seq": 5,
+            "type": "tool_call",
+            "step": "rag",
+            "tool": "search_regulations",
+            "ok": null,
+            "error_code": null,
+            "elapsed_ms": null,
+            "round": 0
+          },
+          {
+            "seq": 6,
+            "type": "tool_result",
+            "step": "rag",
+            "tool": "search_regulations",
+            "ok": true,
+            "error_code": null,
+            "elapsed_ms": 1334.4,
+            "round": 0
+          },
+          {
+            "seq": 7,
+            "type": "step_end",
+            "step": "rag",
+            "tool": null,
+            "ok": null,
+            "error_code": null,
+            "elapsed_ms": null,
+            "round": 0
+          },
+          {
+            "seq": 8,
+            "type": "step_start",
+            "step": "respond",
+            "tool": null,
+            "ok": null,
+            "error_code": null,
+            "elapsed_ms": null,
+            "round": 0
+          },
+          {
+            "seq": 9,
+            "type": "step_end",
+            "step": "respond",
+            "tool": null,
+            "ok": null,
+            "error_code": null,
+            "elapsed_ms": null,
+            "round": 0
+          }
+        ],
+        "replans": 0,
+        "intent": "regulation",
+        "error": null,
+        "sources": [
+          {
+            "number": 1,
+            "source_type": "법령 본문",
+            "title": "금융소비자 보호에 관한 법률 (2026-01-02 시행)",
+            "url": "https://www.law.go.kr/법령/%EA%B8%88%EC%9C%B5%EC%86%8C%EB%B9%84%EC%9E%90%20%EB%B3%B4%ED%98%B8%EC%97%90%20%EA%B4%80%ED%95%9C%20%EB%B2%95%EB%A5%A0",
+            "articles": "제19조"
+          }
+        ]
+      },
+      "logs": [
+        {
+          "seq": 1,
+          "ts": "2026-11-20T13:59:26",
+          "type": "step_start",
+          "step": "analyze",
+          "payload": {}
+        },
+        {
+          "seq": 2,
+          "ts": "2026-11-20T13:59:27",
+          "type": "decision",
+          "step": "analyze",
+          "payload": {
+            "what": "intent",
+            "choice": "regulation",
+            "reason": "사용자가 금융소비자 보호에 관한 법률 제19조의 조문 제목과 제1항에 열거된 설명 대상을 묻고 있어 법령 규정에 대한 질문입니다. 대출 조건은 언급되지 않았습니다.",
+            "by": "llm"
+          }
+        },
+        {
+          "seq": 3,
+          "ts": "2026-11-20T13:59:27",
+          "type": "step_end",
+          "step": "analyze",
+          "payload": {
+            "intent": "regulation",
+            "reason": "사용자가 금융소비자 보호에 관한 법률 제19조의 조문 제목과 제1항에 열거된 설명 대상을 묻고 있어 법령 규정에 대한 질문입니다. 대출 조건은 언급되지 않았습니다.",
+            "conditions": {
+              "gu": null,
+              "area_min_m2": null,
+              "apt_nm": null,
+              "repay_type": null,
+              "deposit_max_won": null,
+              "own_funds_won": null,
+              "monthly_cap_won": null
+            },
+            "missing": []
+          }
+        },
+        {
+          "seq": 4,
+          "ts": "2026-11-20T13:59:27",
+          "type": "step_start",
+          "step": "rag",
+          "payload": {}
+        },
+        {
+          "seq": 5,
+          "ts": "2026-11-20T13:59:27",
+          "type": "tool_call",
+          "step": "rag",
+          "payload": {
+            "tool": "search_regulations",
+            "args": {
+              "question": "금융소비자 보호에 관한 법률 제19조 조문 제목과 제1항에 열거된 설명 대상"
+            },
+            "call_id": "2e8b308d764e",
+            "planned": true
+          }
+        },
+        {
+          "seq": 6,
+          "ts": "2026-11-20T13:59:28",
+          "type": "tool_result",
+          "step": "rag",
+          "payload": {
+            "tool": "search_regulations",
+            "call_id": "2e8b308d764e",
+            "ok": true,
+            "error_code": null,
+            "elapsed_ms": 1334.4,
+            "summary": "근거 6건 (full)"
+          }
+        },
+        {
+          "seq": 7,
+          "ts": "2026-11-20T13:59:33",
+          "type": "step_end",
+          "step": "rag",
+          "payload": {
+            "available": true,
+            "coverage": "full",
+            "cited_sources": 1
+          }
+        },
+        {
+          "seq": 8,
+          "ts": "2026-11-20T13:59:33",
+          "type": "step_start",
+          "step": "respond",
+          "payload": {}
+        },
+        {
+          "seq": 9,
+          "ts": "2026-11-20T13:59:33",
+          "type": "step_end",
+          "step": "respond",
+          "payload": {
+            "stop_reason": null,
+            "recommendations": 0
+          }
+        }
+      ]
+    },
+    {
+      "request": "한국주택금융공사법 제1조 목적 조문의 내용을 알려줘",
+      "status": 200,
+      "answer": {
+        "session_id": "law-verify-2",
+        "text": "한국주택금융공사법 제1조(목적)는 다음과 같습니다.\n\n이 법은 한국주택금융공사를 설립하여 주택저당채권 등의 유동화(流動化)와 주택금융 신용보증 및 주택담보노후연금보증 업무를 수행하게 함으로써 주택금융 등의 장기적·안정적 공급을 촉진하여 국민의 복지증진과 국민경제의 발전에 이바지함을 목적으로 한다. [근거 1]",
+        "recommendations": [],
+        "excluded": [],
+        "criteria": {},
+        "base_rate": null,
+        "evidence": [
+          {
+            "tool": "search_regulations",
+            "summary": "근거 6건 (full)"
+          }
+        ],
+        "data_notes": [],
+        "clarify": [],
+        "clarify_questions": [],
+        "stop_reason": null,
+        "error_notice": null,
+        "tool_errors": [],
+        "disclaimer": "이 결과는 공개된 실거래·금융상품 공시 정보로 계산한 참고 자료입니다. 실제 대출 가능 여부와 금리·한도는 금융회사 심사에 따라 달라지며, 금융 전문가의 상담을 대신하지 않습니다.",
+        "conditions": {
+          "gu": null,
+          "area_min_m2": null,
+          "apt_nm": null,
+          "repay_type": null,
+          "deposit_max_won": null,
+          "own_funds_won": null,
+          "monthly_cap_won": null
+        },
+        "steps": [
+          {
+            "seq": 1,
+            "type": "step_start",
+            "step": "analyze",
+            "tool": null,
+            "ok": null,
+            "error_code": null,
+            "elapsed_ms": null,
+            "round": 0
+          },
+          {
+            "seq": 2,
+            "type": "decision",
+            "step": "analyze",
+            "tool": null,
+            "ok": null,
+            "error_code": null,
+            "elapsed_ms": null,
+            "round": 0
+          },
+          {
+            "seq": 3,
+            "type": "step_end",
+            "step": "analyze",
+            "tool": null,
+            "ok": null,
+            "error_code": null,
+            "elapsed_ms": null,
+            "round": 0
+          },
+          {
+            "seq": 4,
+            "type": "step_start",
+            "step": "rag",
+            "tool": null,
+            "ok": null,
+            "error_code": null,
+            "elapsed_ms": null,
+            "round": 0
+          },
+          {
+            "seq": 5,
+            "type": "tool_call",
+            "step": "rag",
+            "tool": "search_regulations",
+            "ok": null,
+            "error_code": null,
+            "elapsed_ms": null,
+            "round": 0
+          },
+          {
+            "seq": 6,
+            "type": "tool_result",
+            "step": "rag",
+            "tool": "search_regulations",
+            "ok": true,
+            "error_code": null,
+            "elapsed_ms": 1325.3,
+            "round": 0
+          },
+          {
+            "seq": 7,
+            "type": "step_end",
+            "step": "rag",
+            "tool": null,
+            "ok": null,
+            "error_code": null,
+            "elapsed_ms": null,
+            "round": 0
+          },
+          {
+            "seq": 8,
+            "type": "step_start",
+            "step": "respond",
+            "tool": null,
+            "ok": null,
+            "error_code": null,
+            "elapsed_ms": null,
+            "round": 0
+          },
+          {
+            "seq": 9,
+            "type": "step_end",
+            "step": "respond",
+            "tool": null,
+            "ok": null,
+            "error_code": null,
+            "elapsed_ms": null,
+            "round": 0
+          }
+        ],
+        "replans": 0,
+        "intent": "regulation",
+        "error": null,
+        "sources": [
+          {
+            "number": 1,
+            "source_type": "법령 본문",
+            "title": "한국주택금융공사법 (2026-01-02 시행)",
+            "url": "https://www.law.go.kr/법령/%ED%95%9C%EA%B5%AD%EC%A3%BC%ED%83%9D%EA%B8%88%EC%9C%B5%EA%B3%B5%EC%82%AC%EB%B2%95",
+            "articles": "제1조"
+          }
+        ]
+      },
+      "logs": [
+        {
+          "seq": 1,
+          "ts": "2026-11-20T13:59:33",
+          "type": "step_start",
+          "step": "analyze",
+          "payload": {}
+        },
+        {
+          "seq": 2,
+          "ts": "2026-11-20T13:59:34",
+          "type": "decision",
+          "step": "analyze",
+          "payload": {
+            "what": "intent",
+            "choice": "regulation",
+            "reason": "사용자가 한국주택금융공사법 제1조(목적) 조문의 내용을 알려달라고 요청함. 대출 관련 법령 조문에 대한 질문이므로 regulation으로 분류. 지역·금액 등 조건은 언급되지 않음.",
+            "by": "llm"
+          }
+        },
+        {
+          "seq": 3,
+          "ts": "2026-11-20T13:59:34",
+          "type": "step_end",
+          "step": "analyze",
+          "payload": {
+            "intent": "regulation",
+            "reason": "사용자가 한국주택금융공사법 제1조(목적) 조문의 내용을 알려달라고 요청함. 대출 관련 법령 조문에 대한 질문이므로 regulation으로 분류. 지역·금액 등 조건은 언급되지 않음.",
+            "conditions": {
+              "gu": null,
+              "area_min_m2": null,
+              "apt_nm": null,
+              "repay_type": null,
+              "deposit_max_won": null,
+              "own_funds_won": null,
+              "monthly_cap_won": null
+            },
+            "missing": []
+          }
+        },
+        {
+          "seq": 4,
+          "ts": "2026-11-20T13:59:34",
+          "type": "step_start",
+          "step": "rag",
+          "payload": {}
+        },
+        {
+          "seq": 5,
+          "ts": "2026-11-20T13:59:34",
+          "type": "tool_call",
+          "step": "rag",
+          "payload": {
+            "tool": "search_regulations",
+            "args": {
+              "question": "한국주택금융공사법 제1조 목적 조문 내용"
+            },
+            "call_id": "f0bb7dfff2f7",
+            "planned": true
+          }
+        },
+        {
+          "seq": 6,
+          "ts": "2026-11-20T13:59:36",
+          "type": "tool_result",
+          "step": "rag",
+          "payload": {
+            "tool": "search_regulations",
+            "call_id": "f0bb7dfff2f7",
+            "ok": true,
+            "error_code": null,
+            "elapsed_ms": 1325.3,
+            "summary": "근거 6건 (full)"
+          }
+        },
+        {
+          "seq": 7,
+          "ts": "2026-11-20T13:59:37",
+          "type": "step_end",
+          "step": "rag",
+          "payload": {
+            "available": true,
+            "coverage": "full",
+            "cited_sources": 1
+          }
+        },
+        {
+          "seq": 8,
+          "ts": "2026-11-20T13:59:37",
+          "type": "step_start",
+          "step": "respond",
+          "payload": {}
+        },
+        {
+          "seq": 9,
+          "ts": "2026-11-20T13:59:37",
+          "type": "step_end",
+          "step": "respond",
+          "payload": {
+            "stop_reason": null,
+            "recommendations": 0
+          }
+        }
+      ]
+    },
+    {
+      "request": "전세대출 중도상환수수료 규정 알려줘",
+      "status": 200,
+      "answer": {
+        "session_id": "law-verify-3",
+        "text": "제공된 문서에서 확인되지 않습니다.\n문서 본문 색인이 없어 항목 메타데이터(목적·조문 제목)만 근거로 사용했습니다.\nⓘ 답변에 인용된 근거가 없습니다.",
+        "recommendations": [],
+        "excluded": [],
+        "criteria": {},
+        "base_rate": null,
+        "evidence": [
+          {
+            "tool": "search_regulations",
+            "summary": "근거 3건 (meta_only)"
+          }
+        ],
+        "data_notes": [],
+        "clarify": [],
+        "clarify_questions": [],
+        "stop_reason": null,
+        "error_notice": null,
+        "tool_errors": [],
+        "disclaimer": "이 결과는 공개된 실거래·금융상품 공시 정보로 계산한 참고 자료입니다. 실제 대출 가능 여부와 금리·한도는 금융회사 심사에 따라 달라지며, 금융 전문가의 상담을 대신하지 않습니다.",
+        "conditions": {
+          "gu": null,
+          "area_min_m2": null,
+          "apt_nm": null,
+          "repay_type": null,
+          "deposit_max_won": null,
+          "own_funds_won": null,
+          "monthly_cap_won": null
+        },
+        "steps": [
+          {
+            "seq": 1,
+            "type": "step_start",
+            "step": "analyze",
+            "tool": null,
+            "ok": null,
+            "error_code": null,
+            "elapsed_ms": null,
+            "round": 0
+          },
+          {
+            "seq": 2,
+            "type": "decision",
+            "step": "analyze",
+            "tool": null,
+            "ok": null,
+            "error_code": null,
+            "elapsed_ms": null,
+            "round": 0
+          },
+          {
+            "seq": 3,
+            "type": "step_end",
+            "step": "analyze",
+            "tool": null,
+            "ok": null,
+            "error_code": null,
+            "elapsed_ms": null,
+            "round": 0
+          },
+          {
+            "seq": 4,
+            "type": "step_start",
+            "step": "rag",
+            "tool": null,
+            "ok": null,
+            "error_code": null,
+            "elapsed_ms": null,
+            "round": 0
+          },
+          {
+            "seq": 5,
+            "type": "tool_call",
+            "step": "rag",
+            "tool": "search_regulations",
+            "ok": null,
+            "error_code": null,
+            "elapsed_ms": null,
+            "round": 0
+          },
+          {
+            "seq": 6,
+            "type": "tool_result",
+            "step": "rag",
+            "tool": "search_regulations",
+            "ok": true,
+            "error_code": null,
+            "elapsed_ms": 1025.3,
+            "round": 0
+          },
+          {
+            "seq": 7,
+            "type": "step_end",
+            "step": "rag",
+            "tool": null,
+            "ok": null,
+            "error_code": null,
+            "elapsed_ms": null,
+            "round": 0
+          },
+          {
+            "seq": 8,
+            "type": "step_start",
+            "step": "respond",
+            "tool": null,
+            "ok": null,
+            "error_code": null,
+            "elapsed_ms": null,
+            "round": 0
+          },
+          {
+            "seq": 9,
+            "type": "step_end",
+            "step": "respond",
+            "tool": null,
+            "ok": null,
+            "error_code": null,
+            "elapsed_ms": null,
+            "round": 0
+          }
+        ],
+        "replans": 0,
+        "intent": "regulation",
+        "error": null,
+        "sources": []
+      },
+      "logs": [
+        {
+          "seq": 1,
+          "ts": "2026-11-20T13:59:37",
+          "type": "step_start",
+          "step": "analyze",
+          "payload": {}
+        },
+        {
+          "seq": 2,
+          "ts": "2026-11-20T13:59:39",
+          "type": "decision",
+          "step": "analyze",
+          "payload": {
+            "what": "intent",
+            "choice": "regulation",
+            "reason": "사용자가 전세대출의 중도상환수수료 규정을 문의했습니다. 대출 관련 규정에 대한 질문이므로 regulation 의도이며, 검색 질문으로 '전세대출 중도상환수수료 규정'을 적었습니다. 조건(금액, 지역 등)은 언급되지 않았습니다.",
+            "by": "llm"
+          }
+        },
+        {
+          "seq": 3,
+          "ts": "2026-11-20T13:59:39",
+          "type": "step_end",
+          "step": "analyze",
+          "payload": {
+            "intent": "regulation",
+            "reason": "사용자가 전세대출의 중도상환수수료 규정을 문의했습니다. 대출 관련 규정에 대한 질문이므로 regulation 의도이며, 검색 질문으로 '전세대출 중도상환수수료 규정'을 적었습니다. 조건(금액, 지역 등)은 언급되지 않았습니다.",
+            "conditions": {
+              "gu": null,
+              "area_min_m2": null,
+              "apt_nm": null,
+              "repay_type": null,
+              "deposit_max_won": null,
+              "own_funds_won": null,
+              "monthly_cap_won": null
+            },
+            "missing": []
+          }
+        },
+        {
+          "seq": 4,
+          "ts": "2026-11-20T13:59:39",
+          "type": "step_start",
+          "step": "rag",
+          "payload": {}
+        },
+        {
+          "seq": 5,
+          "ts": "2026-11-20T13:59:39",
+          "type": "tool_call",
+          "step": "rag",
+          "payload": {
+            "tool": "search_regulations",
+            "args": {
+              "question": "전세대출 중도상환수수료 규정"
+            },
+            "call_id": "e054a60f7ec5",
+            "planned": true
+          }
+        },
+        {
+          "seq": 6,
+          "ts": "2026-11-20T13:59:40",
+          "type": "tool_result",
+          "step": "rag",
+          "payload": {
+            "tool": "search_regulations",
+            "call_id": "e054a60f7ec5",
+            "ok": true,
+            "error_code": null,
+            "elapsed_ms": 1025.3,
+            "summary": "근거 3건 (meta_only)"
+          }
+        },
+        {
+          "seq": 7,
+          "ts": "2026-11-20T13:59:41",
+          "type": "step_end",
+          "step": "rag",
+          "payload": {
+            "available": true,
+            "coverage": "meta_only",
+            "cited_sources": 0
+          }
+        },
+        {
+          "seq": 8,
+          "ts": "2026-11-20T13:59:41",
+          "type": "step_start",
+          "step": "respond",
+          "payload": {}
+        },
+        {
+          "seq": 9,
+          "ts": "2026-11-20T13:59:41",
+          "type": "step_end",
+          "step": "respond",
+          "payload": {
+            "stop_reason": null,
+            "recommendations": 0
+          }
+        }
+      ]
+    }
+  ]
+}

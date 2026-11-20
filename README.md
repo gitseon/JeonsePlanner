@@ -118,15 +118,16 @@ docs/                기획 검증, Agent 설계, Tool 정의, API 명세, 검�
 | 출처 | 용도 | 이용 조건·호출 한도 |
 |---|---|---|
 | 국토교통부 아파트 전월세 실거래가(공공데이터포털 `RTMSDataSvcAptRent`) | 전세 후보와 보증금 | 포털 안내: 무료, 이용허락범위 제한 없음, 개발계정 트래픽 10,000(운영계정은 활용사례 등록 후 증설 신청) |
-| 금융감독원 금융상품한눈에(`rentHouseLoanProductsSearch`) | 전세자금대출 상품·금리·한도 | **계정별 호출 한도와 이용 약관은 아직 포털에서 확인해 기록하지 않았습니다(확인 필요)** |
-| 한국은행 ECOS(`StatisticSearch`, 기준금리 `722Y001`) | 기준금리 | **계정별 호출 한도와 이용 약관은 아직 포털에서 확인해 기록하지 않았습니다(확인 필요)** |
+| 금융감독원 금융상품한눈에(`rentHouseLoanProductsSearch`) | 전세자금대출 상품·금리·한도 | 개인 계정 일일 10,000건. 실시간 연동을 허용하며 제공 정보의 복제·저장·전송을 제한합니다. [공식 이용약관](https://finlife.fss.or.kr/finlife/api/finlifeApiKey/list.do?menuNo=700034) |
+| 한국은행 ECOS(`StatisticSearch`, 기준금리 `722Y001`) | 기준금리 | 출처 표시 및 인증키 관리 의무. 과다 호출은 `ERROR-602`로 제한하며, 공개 명세에서 일일 수치 한도는 확인되지 않았습니다. [ECOS 개발 명세와 하단 이용약관](https://ecos.bok.or.kr/api/#/DevGuide/DevSpeciflcation) |
 | 국가법령정보 공동활용(법제처) · RegLens | 대출 관련 법령·감독규정 본문과 색인 | 법령 본문 수집에는 승인된 `LAW_OC`가 필요합니다. 법령·고시·훈령은 저작권법 제7조에 따라 보호받지 않는 저작물이며 출처를 표시합니다. 정확한 약관과 `LAW_OC` 사용 규정은 [open.law.go.kr](https://open.law.go.kr/)에서 확인하세요 |
-| SSAFY GMS | LLM·임베딩 호출 | 호출량은 GMS 계정 한도를 따릅니다 |
+| SSAFY GMS | LLM(Claude·OpenAI 모델)·임베딩 호출 | 호출량은 GMS 계정 한도를 따릅니다 |
 
 각 Tool의 호출 방식과 실패 처리는 [Tool 정의](docs/tool-spec.md)에 있습니다.
 
 ## 문서
 
-- 요구사항 정의서(`AI코어프로젝트_3회차_요구사항정의서.md`)는 이 저장소에 포함하지 않았습니다. 저장소 밖 `AICorePJT/requirements/` 폴더에 있으며, 기능 번호(F3001~F3023)와 4.x 점검 항목은 이 문서를 따릅니다.
+- [JeonsePlanner 요구사항 정의와 기획 검증](docs/planning.md#jeonseplanner-요구사항-정의)은 기능별 적용 범위와 확인 기준을 정리합니다. 과정에서 제공한 원본 정의서는 상위 `AICorePJT/requirements/`에 있습니다.
 - [기획 검증](docs/planning.md) · [Agent 설계](docs/agent-design.md) · [Tool 정의](docs/tool-spec.md) · [API 명세](docs/api-spec.md) · [검증 결과와 실행 샘플](docs/verification.md)
-- 아직 확인하지 못한 항목(실데이터 실행 로그, FSS·ECOS 호출 한도와 약관, `LAW_OC` 본문 색인)은 [검증 결과](docs/verification.md)의 "사용자 확인 필요"에 정리했습니다.
+- 실데이터 결과와 실행 로그, 외부 API 이용 조건, `LAW_OC` 본문 색인 확인 결과는 [검증 결과](docs/verification.md)에 기록했습니다.
+- [작성한 공식 셀프 체크리스트](docs/verification/self-checklist.xlsx)에 32개 항목의 결과와 증빙을 정리했습니다.
