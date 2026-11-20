@@ -16,6 +16,7 @@ from app.agent.analyze import analyze, merge_conditions, missing_for_plan
 from app.agent.executor import REGULATIONS, call_tool, execute_steps, is_unavailable
 from app.agent.judge import evaluate
 from app.agent.planning import build_plan
+from app.agent.reply import reply_text
 from app.agent.respond import (
     INSUFFICIENT, NO_INDEX_TEXT, RAG_FAILED_TEXT, RAG_NOTICE, build_rag_prompt, compose_answer,
     finish_regulation_answer, summarize_turn, usage_reply,
@@ -158,10 +159,7 @@ def build_graph(llm_fast, llm_chat, bus: EventBus, settings, tool_runner=run_too
         text, cited = INSUFFICIENT, []
         if sources:
             try:
-                reply = llm_chat.invoke(build_rag_prompt(question, sources))
-                raw = reply.content
-                if isinstance(raw, list):
-                    raw = getattr(reply, "text", None)
+                raw = reply_text(llm_chat.invoke(build_rag_prompt(question, sources)))
                 text, cited = finish_regulation_answer(raw, sources, coverage)
             except Exception as e:
                 logger.warning("regulation answer failed: %s", type(e).__name__)

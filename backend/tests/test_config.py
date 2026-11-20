@@ -4,10 +4,11 @@ from app.config import get_settings
 
 
 def test_defaults(monkeypatch):
-    for k in ["MAX_REPLAN", "GMS_KEY", "CHAT_MODEL"]:
+    for k in ["MAX_REPLAN", "GMS_KEY", "CHAT_MODEL", "FAST_MODEL"]:
         monkeypatch.delenv(k, raising=False)
     s = get_settings()
-    assert s.max_replan == 3 and s.gms_key is None and s.chat_model == "gpt-6.1-sol"
+    assert s.max_replan == 3 and s.gms_key is None
+    assert s.chat_model == s.fast_model == "claude-haiku-5-5"
 
 
 def test_override(monkeypatch):

@@ -6,6 +6,7 @@
 import re
 
 from app.agent.executor import PRODUCTS, SEARCH, UNAVAILABLE_CODES
+from app.agent.reply import reply_text
 from app.domain.money import format_won
 
 DISCLAIMER = ("이 결과는 공개된 실거래·금융상품 공시 정보로 계산한 참고 자료입니다. 실제 대출 가능 여부와 금리·한도는 "
@@ -138,7 +139,7 @@ def usage_reply(llm, message: str) -> str:
               "인사하거나 사용법을 안내하세요.\n"
               f"```\n{fenced}\n```")
     try:
-        content = llm.invoke(prompt).content
+        content = reply_text(llm.invoke(prompt))
     except Exception:  # noqa: BLE001 - 안내 문장은 보조라서 실패해도 고정 문구로 응답한다
         return FALLBACK_USAGE
     if not isinstance(content, str) or not content.strip():

@@ -57,13 +57,15 @@ python -m pip install -r backend/requirements.txt -r backend/requirements-dev.tx
 
 | 설정 | 발급·사용처 |
 |---|---|
-| `GMS_KEY` | SSAFY GMS에서 발급한 키로 요청 분석, 규정 답변·임베딩, 이상 징후 진단에 사용 |
+| `GMS_KEY` | SSAFY GMS에서 발급한 키. 요청 분석·답변 생성·이상 징후 진단(Claude 또는 OpenAI 모델)과 규정 검색의 임베딩에 공통으로 사용하며, 별도의 Anthropic·OpenAI 키는 필요 없음 |
 | `DATA_GO_KR_KEY` | 아파트 전월세 실거래가 API 활용신청 승인 후 발급받은 일반 인증키. [공공데이터포털](https://www.data.go.kr/data/15126474/openapi.do) |
 | `FSS_FINLIFE_KEY` | 금융상품한눈에 Open API의 전세자금대출상품 인증키. [금융감독원 금융상품한눈에](https://finlife.fss.or.kr/) |
 | `ECOS_KEY` | 기준금리 조회용 Open API 인증키. [한국은행 ECOS](https://ecos.bok.or.kr/api/) |
 | `LAW_OC` | RegLens 본문 색인용 인증값. [국가법령정보 공동활용 신청](https://open.law.go.kr/LSO/information/guide.do) |
 
-선택 설정(모두 `backend/.env.example`에 설명이 있습니다): `CHAT_MODEL`, `FAST_MODEL`, `GMS_BASE_URL`, `EMBEDDING_MODEL`, `MAX_REPLAN`(재계획 상한, 기본 3), `DB_PATH`(기본 `planner.db`), `LLM_TIMEOUT_SEC`(기본 30), `LLM_MAX_RETRIES`(기본 1), `DIAGNOSIS_TIMEOUT_SEC`(기본 10), `REGLENS_CHROMA_DIR`. 타임아웃·재시도 값은 양수만 유효하고 아니면 기본값을 씁니다(재시도를 0으로 끄는 설정은 지원하지 않습니다).
+**LLM 모델 선택:** `CHAT_MODEL`(답변 생성)과 `FAST_MODEL`(요청 분석)에 설정한 이름으로 공급자가 정해집니다. 기본값은 둘 다 `claude-haiku-5-5`이며, 이름이 `claude`로 시작하면 GMS의 Anthropic 경로(`ANTHROPIC_BASE_URL`)를, 그 밖의 이름(예: `gpt-6.1-sol`, `gpt-6-luna`)이면 GMS의 OpenAI 호환 경로(`GMS_BASE_URL`)를 씁니다. 두 값을 서로 다른 공급자로 둘 수도 있습니다. **규정 검색의 임베딩은 항상 OpenAI 임베딩(`EMBEDDING_MODEL`)을 씁니다.** Claude에는 임베딩 모델이 없고, RegLens 색인이 같은 모델로 만들어져 있어 질의도 같아야 하기 때문입니다.
+
+선택 설정(모두 `backend/.env.example`에 설명이 있습니다): `CHAT_MODEL`, `FAST_MODEL`, `ANTHROPIC_BASE_URL`, `LLM_MAX_TOKENS`(Claude 응답 최대 토큰, 기본 2048), `GMS_BASE_URL`, `EMBEDDING_MODEL`, `MAX_REPLAN`(재계획 상한, 기본 3), `DB_PATH`(기본 `planner.db`), `LLM_TIMEOUT_SEC`(기본 30), `LLM_MAX_RETRIES`(기본 1), `DIAGNOSIS_TIMEOUT_SEC`(기본 10), `REGLENS_CHROMA_DIR`. 타임아웃·재시도 값은 양수만 유효하고 아니면 기본값을 씁니다(재시도를 0으로 끄는 설정은 지원하지 않습니다).
 
 키가 없을 때의 동작: `GMS_KEY`가 없으면 화면에 설정 안내가 나옵니다. 기준금리 조회(`ECOS_KEY`)가 실패해도 추천은 계속하고 그 Tool의 실패를 표시합니다. 실거래(`DATA_GO_KR_KEY`)나 대출 상품(`FSS_FINLIFE_KEY`) 조회가 안 되면 다시 시도해도 같으므로 재계획하지 않고 안내만 합니다. 키 값과 오류 상세는 화면·API 응답에 나타나지 않습니다.
 

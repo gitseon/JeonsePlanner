@@ -206,16 +206,21 @@ def check_llm(s) -> None:
         return report(False, name, "키 없음 (GMS_KEY)")
     try:
         from langchain_core.tools import tool
-        from langchain_openai import ChatOpenAI
+
+        from app.agent.llm import get_chat_model, is_claude
 
         @tool
         def get_weather(city: str) -> str:
             """도시의 날씨를 돌려준다."""
             return "맑음"
 
-        # GMS의 함수 호출 진단은 추론 수준을 명시적으로 끈다.
-        llm = ChatOpenAI(model=s.fast_model, api_key=s.gms_key, base_url=s.gms_base_url, timeout=30,
-                         reasoning_effort="none")
+        if is_claude(s.fast_model):
+            llm = get_chat_model(s, fast=True)       # GMS 의 Anthropic 경로
+        else:
+            from langchain_openai import ChatOpenAI
+            # GMS의 OpenAI 경로 함수 호출 진단은 추론 수준을 명시적으로 끈다.
+            llm = ChatOpenAI(model=s.fast_model, api_key=s.gms_key, base_url=s.gms_base_url, timeout=30,
+                             reasoning_effort="none")
         pong = llm.invoke("ping")
         resp = llm.bind_tools([get_weather]).invoke("서울 날씨를 get_weather 도구로 알려줘")
         calls = [c.get("name") for c in resp.tool_calls]

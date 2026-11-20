@@ -178,7 +178,8 @@ def test_get_chat_model_picks_model_by_fast_flag(monkeypatch):
     assert get_chat_model(s, fast=True).model_name == "fast-y"
 
 
-def test_get_chat_model_passes_timeout_and_retries(monkeypatch):
+@pytest.mark.parametrize(("model", "adapter"), [("gpt-test", "ChatOpenAI"), ("claude-test", "ChatAnthropic")])
+def test_get_chat_model_passes_timeout_and_retries(monkeypatch, model, adapter):
     import app.agent.llm as llm_mod
 
     seen = []
@@ -187,8 +188,10 @@ def test_get_chat_model_passes_timeout_and_retries(monkeypatch):
         def __init__(self, **kwargs):
             seen.append(kwargs)
 
-    monkeypatch.setattr(llm_mod, "ChatOpenAI", RecordingChat)
+    monkeypatch.setattr(llm_mod, adapter, RecordingChat)
     monkeypatch.setenv("GMS_KEY", "TESTKEY-not-real")
+    monkeypatch.setenv("CHAT_MODEL", model)
+    monkeypatch.setenv("FAST_MODEL", model)
     monkeypatch.setenv("LLM_TIMEOUT_SEC", "7")
     monkeypatch.setenv("LLM_MAX_RETRIES", "2")
     get_chat_model(get_settings())

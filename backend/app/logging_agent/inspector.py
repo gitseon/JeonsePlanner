@@ -4,6 +4,7 @@ import re
 import threading
 
 from app.agent.executor import cache_key
+from app.agent.reply import reply_text
 
 logger = logging.getLogger(__name__)
 
@@ -94,10 +95,7 @@ def diagnose(events: list[dict], warnings: list[dict], llm, timeout: float | Non
               "한국어 세 문장 이내로 알려 주세요. 확인되지 않은 원인은 단정하지 마세요.\n"
               f"규칙 판정:\n{details}\n실행 단계와 Tool 이력:\n{_event_facts(events)}")
     try:
-        reply = _invoke_bounded(llm, prompt, timeout)
-        raw = reply.content
-        if isinstance(raw, list):
-            raw = getattr(reply, "text", None)
+        raw = reply_text(_invoke_bounded(llm, prompt, timeout))
         if isinstance(raw, str):
             sentences = re.split(r"(?<=[.!?。！？])\s*|\n+", raw.strip()[:1200])
             sentences = [sentence.strip() for sentence in sentences if sentence.strip()]
