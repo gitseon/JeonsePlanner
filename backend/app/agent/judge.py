@@ -57,26 +57,42 @@ _RATIO_BEFORE_LIMIT = re.compile(rf"({_NUM})\s*%\s*(?:이내|이하|까지)")
 # 절 경계: 쉼표·마침표(숫자 사이의 것은 제외)·; · / 줄바꿈·괄호
 _CLAUSE_SPLIT = re.compile(r"(?<!\d)[,.]|[,.](?!\d)|[;·/\n()（）]")
 _RATE_WORDS = re.compile(r"금리|이율|이자|수수료|가산|인하|우대|연\s*\d")
+# 금액: 억·천만·백만·만의 조합. "4억 44백만원"(=4억+44백만)·"2억5천만원"·"1억 2,000만원"·"4.44억원"을 읽는다.
+_AMOUNT = (rf"(?:(?P<eok>{_NUM})\s*억)?\s*(?:(?P<cheon>{_NUM})\s*천\s*만)?\s*"
+           rf"(?:(?P<baek>{_NUM})\s*백\s*만)?\s*(?:(?P<man>{_NUM})\s*만)?")
+_UNIT_WON = (("eok", 100_000_000), ("cheon", 10_000_000), ("baek", 1_000_000), ("man", 10_000))
+# '최대/최고/한도' 뒤의 금액은 상한이다. '최저'는 하한이므로 일부러 읽지 않는다.
 _MAX_AMOUNT = re.compile(
-    rf"(?:최대|한도)\s*(?:금액)?\s*[:：]?\s*(?:는|은)?\s*(?:약\s*)?"
-    rf"(?:(?P<eok>{_NUM})\s*억)?\s*(?:(?P<cheon>{_NUM})\s*천\s*만)?\s*(?:(?P<man>{_NUM})\s*만)?"
-    rf"(?![\d.,]|\s*\d)"
+    rf"(?:최대|최고|한도)\s*(?:금액)?\s*[:：]?\s*(?:는|은)?\s*(?:약\s*)?{_AMOUNT}(?![\d.,]|\s*\d)"
 )
+# 절 전체가 금액뿐이면("2억원", "440백만원", "5억원 이내") 그 금액이 상한이다. 다른 말이 섞이면 읽지 않는다.
+_BARE_AMOUNT = re.compile(rf"[-–•\s:：]*(?:약\s*)?{_AMOUNT}\s*원?\s*(?:이내|이하|까지)?\s*")
 
 
 def _dec(s: str) -> Decimal:
     return Decimal(s.replace(",", ""))
 
 
+def _amount_won(m: re.Match) -> int | None:
+    """금액 정규식 매치를 원 단위 정수로. 아무 단위도 없거나 정수 원이 아니면 None."""
+    parts = [(m.group(name), unit) for name, unit in _UNIT_WON if m.group(name)]
+    if not parts:
+        return None
+    won = sum(_dec(num) * unit for num, unit in parts)
+    return int(won) if won > 0 and won == won.to_integral_value() else None
+
+
 def parse_limit(limit_text: str) -> tuple[float | None, int | None]:
     """한도 문구에서 (보증금 대비 비율, 최대 금액 원)을 읽는다. 확실히 읽히지 않는 값은 None.
 
     '임차보증금의 80% 이내, 최대 2억원' → (0.8, 200_000_000). 서로 다른 값이 여러 개면 추측하지 않고 None.
+    금리·수수료 같은 말이 있는 절은 읽지 않고, '최저 N원'은 하한이라 읽지 않는다.
     """
     if not isinstance(limit_text, str):
         return None, None
 
     ratios: set[Decimal] = set()
+    amounts: set[int] = set()
     for clause in _CLAUSE_SPLIT.split(limit_text):
         if _RATE_WORDS.search(clause):
             continue
@@ -85,22 +101,12 @@ def parse_limit(limit_text: str) -> tuple[float | None, int | None]:
                 pct = _dec(m.group(1))
                 if 0 < pct <= 100:
                     ratios.add(pct)
+        found = [_amount_won(m) for m in _MAX_AMOUNT.finditer(clause)]
+        bare = _BARE_AMOUNT.fullmatch(clause)
+        if bare:
+            found.append(_amount_won(bare))
+        amounts.update(won for won in found if won is not None)
     ratio = float(next(iter(ratios)) / 100) if len(ratios) == 1 else None
-
-    amounts: set[int] = set()
-    for m in _MAX_AMOUNT.finditer(limit_text):
-        eok, cheon, man = m.group("eok"), m.group("cheon"), m.group("man")
-        if eok is None and cheon is None and man is None:
-            continue
-        won = Decimal(0)
-        if eok:
-            won += _dec(eok) * 100_000_000
-        if cheon:
-            won += _dec(cheon) * 10_000_000
-        if man:
-            won += _dec(man) * 10_000
-        if won > 0 and won == won.to_integral_value():
-            amounts.add(int(won))
     max_won = next(iter(amounts)) if len(amounts) == 1 else None
     return ratio, max_won
 
