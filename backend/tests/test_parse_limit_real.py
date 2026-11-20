@@ -1,22 +1,18 @@
-"""실제 금융감독원 응답(real_fss.json)의 한도 문구를 parse_limit 이 읽는지 확인한다.
+"""금융감독원 응답에서 확인한 한도 표기 유형의 계산을 검증한다.
 
 기대값은 문구마다 손으로 계산했다(코드 출력에서 베끼지 않았다). 억=1e8, 천만=1e7, 백만=1e6, 만=1e4.
 읽을 수 없는 문구는 (None, None)으로 남아야 한다 — 한도를 지어내지 않는다.
 """
-import json
-from pathlib import Path
-
 import pytest
 
 from app.agent.judge import evaluate, parse_limit
 from app.agent.state import Conditions
 from tests.test_judge import deal, prod
 
-FIXTURE = Path(__file__).parent / "fixtures" / "real_fss.json"
 M = 1_000_000
 
-# 실제 응답의 loan_lmt 문구 31종 → (비율, 최대 금액 원)
-REAL_EXPECTED = {
+# 원본 데이터를 보관하지 않고 한도 표기 예문을 직접 구성한다.
+LIMIT_EXAMPLES = {
     "- 최대:444백만원": (None, 444 * M),
     "- 최대:500백만원": (None, 500 * M),
     "200백만원": (None, 200 * M),
@@ -32,7 +28,7 @@ REAL_EXPECTED = {
     "5억원": (None, 500 * M),
     "임차보증금의 80% 범위내 최고 444백만원": (0.8, 444 * M),
     "임차보증금의 80%범위내": (0.8, None),           # 금액은 없다
-    "주택금융공사 전세보증서 최대 발행한도에 보증비율을 적용한 금액": (None, None),   # 숫자가 없어 읽을 수 없다
+    "보증기관이 발급한 보증서의 한도에 따름": (None, None),
     "최대 2.2억원": (None, 220 * M),
     "최대 4.44억원": (None, 444 * M),
     "최대 4.5억원": (None, 450 * M),
@@ -51,27 +47,9 @@ REAL_EXPECTED = {
 }
 
 
-def _real_rows():
-    result = json.loads(FIXTURE.read_text(encoding="utf-8"))["result"]
-    limit_of = {(b["fin_co_no"], b["fin_prdt_cd"]): b["loan_lmt"] for b in result["baseList"]}
-    return result, [limit_of[(o["fin_co_no"], o["fin_prdt_cd"])] for o in result["optionList"]]
-
-
-def test_table_covers_every_distinct_real_text():
-    result, _ = _real_rows()
-    assert {b["loan_lmt"] for b in result["baseList"]} == set(REAL_EXPECTED)     # 새 문구가 생기면 표를 고치게 한다
-
-
-@pytest.mark.parametrize("text,expected", sorted(REAL_EXPECTED.items()))
-def test_real_limit_texts(text, expected):
+@pytest.mark.parametrize("text,expected", sorted(LIMIT_EXAMPLES.items()))
+def test_limit_text_formats(text, expected):
     assert parse_limit(text) == expected
-
-
-def test_real_options_79_of_80_have_a_known_limit():
-    _, option_limits = _real_rows()
-    assert len(option_limits) == 80
-    unread = [t for t in option_limits if parse_limit(t) == (None, None)]
-    assert unread == ["주택금융공사 전세보증서 최대 발행한도에 보증비율을 적용한 금액"]
 
 
 @pytest.mark.parametrize("text", [

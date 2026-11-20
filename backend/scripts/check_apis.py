@@ -164,7 +164,6 @@ def check_fss(s) -> None:
     try:
         r = safe_get(FSS_URL, {"auth": s.fss_finlife_key, "topFinGrpNo": "020000", "pageNo": 1})
         data = r.json()
-        save_fixture(name, "json", r.text, s.fss_finlife_key)
         res = data.get("result", {})
         if res.get("err_cd") not in (None, "000"):
             return report(False, name, f"err_cd={res.get('err_cd')} err_msg={res.get('err_msg')}")
@@ -172,9 +171,9 @@ def check_fss(s) -> None:
         if not base:
             return report(False, name, "baseList 비어 있음")
         report(True, name, f"baseList={len(base)}건, optionList={len(opts)}건")
-        print("     상품:", {k: base[0].get(k) for k in ("kor_co_nm", "fin_prdt_nm", "loan_lmt")})
+        print("     상품 필드:", sorted(base[0]))
         if opts:
-            print("     옵션:", {k: opts[0].get(k) for k in ("rpay_type_nm", "lend_rate_type_nm", "lend_rate_min", "lend_rate_max")})
+            print("     옵션 필드:", sorted(opts[0]))
     except Exception as e:
         report(False, name, err(e, s.fss_finlife_key))
 

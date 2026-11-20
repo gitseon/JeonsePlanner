@@ -272,15 +272,14 @@
     return (apt ? apt + " 전세 상담" : "전세 상담").slice(0, 100);
   }
 
-  /** 추천 한 건 + 대화 조건 → 계획에 옮길 필드(일정·메모는 폼에서 받는다). 월 이자는 최대값을 쓴다. */
+  /** 상담 계획에는 매물과 계산값을 옮긴다. 공시 상품 식별자와 이름은 추천 화면에서만 사용한다. */
   function recommendationToPlanFields(rec, conditions) {
     const r = rec || {};
     const gu = conditions && typeof conditions.gu === "string" && conditions.gu ? conditions.gu : null;
     const text = (x) => (x === null || x === undefined || x === "" ? null : String(x));
     return {
       title: titleFromRecommendation(r), gu, apt_nm: text(r.apt_nm), deal_id: text(r.deal_id),
-      deposit_won: isNum(r.deposit_won) ? r.deposit_won : null, product_id: text(r.product_id),
-      product_name: text(r.product_name), loan_won: isNum(r.loan_won) ? r.loan_won : null,
+      deposit_won: isNum(r.deposit_won) ? r.deposit_won : null, loan_won: isNum(r.loan_won) ? r.loan_won : null,
       monthly_interest_won: isNum(r.monthly_interest_max_won) ? r.monthly_interest_max_won : null,
     };
   }

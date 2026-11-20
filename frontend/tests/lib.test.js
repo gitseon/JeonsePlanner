@@ -240,15 +240,18 @@ test("titleFromRecommendation", () => {
   assert.equal(L.titleFromRecommendation({ apt_nm: "가".repeat(200) }).length, 100);
 });
 
-test("recommendationToPlanFields: 추천 → 계획 필드", () => {
+test("recommendationToPlanFields: 상담 일정에 금융상품 식별자와 이름을 복사하지 않는다", () => {
   const f = L.recommendationToPlanFields({
     apt_nm: "래미안", deal_id: "D1", deposit_won: 300000000, product_id: "P1", product_name: "전세대출",
     loan_won: 200000000, monthly_interest_min_won: 500000, monthly_interest_max_won: 700000,
   }, { gu: "마포구" });
   assert.deepEqual(f, {
     title: "래미안 전세 상담", gu: "마포구", apt_nm: "래미안", deal_id: "D1", deposit_won: 300000000,
-    product_id: "P1", product_name: "전세대출", loan_won: 200000000, monthly_interest_won: 700000,
+    loan_won: 200000000, monthly_interest_won: 700000,
   });
+  const payload = L.planToPayload({ ...f, schedule_date: "2026-11-20" });
+  assert.equal(payload.product_id, null);
+  assert.equal(payload.product_name, null);
   assert.equal(L.recommendationToPlanFields({ apt_nm: "a" }, null).gu, null);
 });
 

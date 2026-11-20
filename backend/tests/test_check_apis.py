@@ -1,7 +1,9 @@
 import sys
 from pathlib import Path
+from types import SimpleNamespace
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+import check_apis  # noqa: E402
 from check_apis import parse_molit  # noqa: E402
 
 GATEWAY_ERR = (
@@ -47,3 +49,18 @@ def test_json_ok_and_missing_code():
     assert not parse_molit(bad)["ok"]
     gw = '{"OpenAPI_ServiceResponse":{"cmmMsgHeader":{"returnReasonCode":"30"}}}'
     assert not parse_molit(gw)["ok"]
+
+
+def test_finlife_diagnostics_do_not_store_or_print_product_data(monkeypatch, tmp_path, capsys):
+    data = {"result": {"err_cd": "000", "baseList": [{"fin_prdt_nm": "sample-private-product"}],
+                       "optionList": [{"lend_rate_max": 4}]}}
+    response = SimpleNamespace(text="sample-private-product", json=lambda: data)
+    monkeypatch.setattr(check_apis, "safe_get", lambda *args: response)
+    monkeypatch.setattr(check_apis, "FIXTURES", tmp_path)
+
+    check_apis.check_fss(SimpleNamespace(fss_finlife_key="test-key"))
+
+    output = capsys.readouterr().out
+    assert "baseList=1" in output and "optionList=1" in output
+    assert "sample-private-product" not in output
+    assert list(tmp_path.iterdir()) == []
